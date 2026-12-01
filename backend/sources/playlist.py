@@ -339,6 +339,10 @@ async def _youtube(url: str, client: httpx.AsyncClient) -> list[Track]:
         token = body.get("nextPageToken") or ""
         if not token:
             break
+    if not out and list_id.startswith("LR"):
+        # 「2026 Recap」のような自動で作られる再生リスト（LR…）は、ページは公開でもAPIが中身を0件で返す
+        # （2026-12-01、Xでの報告で本番実測）。ページのHTMLは規約上読まないので、取れないと伝える
+        raise ValueError("YouTubeの「Recap」のように自動で作られる再生リストは、まとめて取れません。曲ごとの動画のURLを貼ってください")
     return out
 
 

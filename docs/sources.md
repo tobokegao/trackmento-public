@@ -174,6 +174,9 @@ YouTubeの取得は **Data API（`videos.list`）**が主になった（概要�
 （Xで報告。利用者は `list=` を手で消す必要があった）。`v=` の無い `/playlist?list=…` は倒し先が無いのでエラーのまま。
 倒したときと、`playlistItems` が403・404を返したときはログに `[playlist]` の行が出る（403は割り当て切れの見分けに使う）
 
+**「2026 Recap」などの自動で作られる再生リスト（`list=LR…`）は取れない**（同日、報告者のURLで本番実測）。
+ページは公開でも `playlistItems` が0件で返す。ページのHTMLは規約上読まないので、専用の文言で「まとめて取れない」と返す
+
 ## Spotifyのアーティスト名をiTunesで補う（2026-09-24）
 
 本番はSpotifyの鍵を入れていない（開発者登録にPremiumが要る。`backend/sources/spotify.py`）ので、URLを貼っても
