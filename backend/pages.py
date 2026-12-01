@@ -27,7 +27,7 @@ TITLES = {
 }
 NAV = {"ja": ("画面へ戻る", "使い方", "使い方の動画", "コラム", "プライバシーポリシー", "利用規約", "運営者", "更新情報"),
        "en": ("Back to the app", "How to use", "How-to videos", "Articles", "Privacy policy", "Terms", "About", "Updates")}
-UPDATED = {"ja": "最終更新: 2026年11月25日", "en": "Last updated: November 25, 2026"}
+UPDATED = {"ja": "最終更新: 2026年12月1日", "en": "Last updated: December 1, 2026"}
 OFFICIAL = "https://tobokegao.github.io/ja/about/", "https://tobokegao.github.io/about/"
 CONTACT_FORM = "https://forms.gle/2ktpQAXMjJrkFJFz8"   # お問い合わせフォーム（Googleフォーム。2026-09-19）
 
@@ -465,6 +465,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-01", "YouTubeの動画のURLに再生リストの印（list=）が付いていて、その再生リストを取れないとき（「高く評価した動画」「後で見る」や非公開のリストなど）、エラーにせず、その動画1本を入れるようにしました。公開の再生リストは、これまでどおりまとめて読み込みます。",
+     "When a YouTube video URL carries a playlist marker (list=) and that playlist cannot be loaded (such as “Liked videos”, “Watch later” or a private list), the video itself is now added instead of showing an error. Public playlists are still loaded all at once, as before."),
     ("2026-11-25", "削除や非公開の動画などで画像を取れなかったマスがあるとき、グリッドの上に「画像を取れなかったマスを外す」を表示するようにしました。押すと、そのマスがまとめて空きマスになります（元に戻せます）。プレイリストを取り込むときは、削除や非公開の動画が何トラックあるかも表示します。空きマスがないときに候補を押すと、何も起きないように見えていたので、窓でお知らせするようにしました。",
      "When some cells could not load their images (deleted or private videos, for example), “Remove cells with failed images” now appears above the grid. Pressing it empties those cells all at once (you can undo it). When importing a playlist, the number of deleted or private videos is now shown as well. Pressing a candidate when there are no empty cells used to seem to do nothing; a window now tells you so."),
     ("2026-11-18", "書き出す画像で、グリッドの下に文章のようにつながって並んでいた曲名リスト（横9 × 縦4を正方形にしたときなど）を、1曲ずつ行に分けた表にしました。全曲が1行に収まり、字が小さくなりすぎないときだけ表になります。マスの大きさは変わりません。",

@@ -165,6 +165,15 @@ YouTubeの取得は **Data API（`videos.list`）**が主になった（概要�
     「iTunesに無かったのでMusicBrainzでも探しました。」と添える
   - 画面のソース選択の既定は前からiTunesだけだったので、**遅かったのは `source` を省く呼び出し**（CLI・API）
 
+## YouTubeの視聴ページに付いた list=（2026-12-01）
+
+`watch?v=…&list=…` は画面でも `playlist.kind()` でも「再生リスト」に振り分けられ、`/from-playlist` に行く。
+公開のリスト（自動ミックスの `RD…` も含む）は今までどおり全件を返す。
+**取れなかったとき（`LL`＝高く評価した動画・`WL`＝後で見る・非公開・無効なID・鍵なし・403）は `playlist.fetch()` が
+`video.fetch_youtube()` でその動画1本に倒す**。以前はエラーになり、動画そのものも候補に入らなかった
+（Xで報告。利用者は `list=` を手で消す必要があった）。`v=` の無い `/playlist?list=…` は倒し先が無いのでエラーのまま。
+倒したときと、`playlistItems` が403・404を返したときはログに `[playlist]` の行が出る（403は割り当て切れの見分けに使う）
+
 ## Spotifyのアーティスト名をiTunesで補う（2026-09-24）
 
 本番はSpotifyの鍵を入れていない（開発者登録にPremiumが要る。`backend/sources/spotify.py`）ので、URLを貼っても

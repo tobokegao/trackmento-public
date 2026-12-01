@@ -310,6 +310,8 @@ async def _youtube(url: str, client: httpx.AsyncClient) -> list[Track]:
         if token:
             params["pageToken"] = token
         r = await client.get(YT_API, params=params, headers={"Accept": "application/json"})
+        if r.status_code in (403, 404):
+            print(f"[playlist] YouTube playlistItems {r.status_code}")   # 割り当て切れ（403）をログで見分けるため
         if r.status_code == 404:
             raise ValueError("その再生リストが見つかりません（非公開か、URLが違うようです）")
         if r.status_code == 403:
@@ -406,9 +408,20 @@ async def fetch(url: str, *, client: httpx.AsyncClient | None = None) -> list[Tr
     own = client is None
     client = client or httpx.AsyncClient(timeout=30, follow_redirects=True)
     try:
-        out = await fn(url, client)
-        if not out:
-            raise ValueError("曲を取れませんでした（非公開か、空のプレイリストの可能性）")
+        try:
+            out = await fn(url, client)
+            if not out:
+                raise ValueError("曲を取れませんでした（非公開か、空のプレイリストの可能性）")
+        except (ValueError, httpx.HTTPError) as e:
+            # 視聴ページのURL（watch?v=…&list=…）で再生リストが取れなかったときは、その動画1本に倒す
+            # （2026-12-01）。「高く評価した動画」（LL）・「後で見る」（WL）・非公開のリストは
+            # APIから見えないため、以前はエラーになって動画そのものも候補に入らなかった。
+            # 公開のリストなら今までどおり全件を返す
+            from backend.sources import video
+            if k != "youtube" or not video.youtube_id(url):
+                raise
+            print(f"[playlist] YouTubeの再生リストを取れず、動画1本に倒します: {e!r}")
+            return [await video.fetch_youtube(url, client=client)]
         out = out[:MAX_ITEMS]
         # 削除・非公開で中身が分からない分をotoDBで埋める（clientを閉じる前に済ませる）
         await _fill_from_otodb(out, client)
