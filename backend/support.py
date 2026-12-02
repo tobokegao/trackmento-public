@@ -12,10 +12,10 @@
 - 金額と人数だけを出す。**買った人の名前や、どの曲かは出さない**
 """
 
-MONTH = "2026-11"
-COST_JPY = 1101                    # 2026-11-01のmoney()（Starter $7.00 × 157.25、為替は10/30のECB、帯域は直近7日で超過なし）
-RECEIVED_JPY = 1223                 # 151円（10/19のBandcampの売上。10月分だが、締めたあとに分かったので11月の棒に入れた。利用者の判断、11/2）＋230円（Bandcamp、11/8）＋442円（PayPal.me、11/8）＋249円（PayPal.me、11/9）＋151円（Bandcamp、11/9）
-SUPPORTERS = 5
+MONTH = "2026-12"
+COST_JPY = 1119                    # 2026-12-02のmoney()（Starter $7.00 × 159.87、為替は12/1のECB、帯域は直近7日で超過なし）
+RECEIVED_JPY = 0
+SUPPORTERS = 0
 
 
 def meta() -> str:
