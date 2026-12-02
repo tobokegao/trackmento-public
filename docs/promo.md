@@ -111,3 +111,4 @@ noteの記事用のGIF・写真・表の撮り方。動画そのものの作り�
     `bg-image` は「できあがりを見る」を押して見本の窓に寄る（グリッドの見本はマスの隙間にしか画像が見えない）
   - 題材の台帳（2026-09-25夜に今の画面で数え直した142件。型・映え・撮り直しの判定付き、撮る／保留／外すは台帳のdbに保存）:
     https://claude.ai/artifact/GZ3kefBb8ouyGpV5fc2MRo。元は `~/Tools/board-style/pages/x-clips-ledger.html`（データは流し込み。セッションのscratchpadのinventory.jsonが元なので、直すときはArtifactのreadで今の版を取る）
+- 譜割りエディタの速度を測るスクリプトは `~/Tools/sherbet-editor/_perf.mjs`（2026-09-25にpromo/から移した。Playwrightでスマホ幅・CPU 1/4にして表示切り替えのmsを3回測る）。そのままでは動かない: editor フォルダの test.html を開く作りだが、sherbet-editor に editor フォルダは無い。Playwrightをimportするのでnode_modulesのあるフォルダ（promo/など）から実行する。2026-12-02に運用ボードのやることから外した
