@@ -14,8 +14,8 @@
 
 MONTH = "2026-12"
 COST_JPY = 1119                    # 2026-12-02のmoney()（Starter $7.00 × 159.87、為替は12/1のECB、帯域は直近7日で超過なし）
-RECEIVED_JPY = 0
-SUPPORTERS = 0
+RECEIVED_JPY = 924                  # 12/5のPayPal.me（手数料を引いた額）
+SUPPORTERS = 1
 
 
 def meta() -> str:
