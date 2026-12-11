@@ -100,6 +100,13 @@ _RATE_WINDOW = 60.0
 _RATE_MAX = 28          # 30のうち2件は余裕として残す
 _calls: dict[str, list[float]] = {}
 
+# **一時的な失敗（読み取りのタイムアウト・接続の失敗・5xx）も待ってやり直す**（2026-12-11）。
+# 429しかやり直していなかったので、Render APIの応答が1回30秒を超えただけで「点検自体が失敗」になり、
+# ジョブが赤くなっていた（12/3・12/7・12/11の朝の回。どれも `TimeoutError: The read operation timed out`）。
+# 待ち時間は10秒・20秒。3回とも失敗したら今までどおり例外を投げる
+_TRANSIENT_HTTP = {500, 502, 503, 504}
+_TRANSIENT_TRIES = 3
+
 
 def _pace(path: str) -> None:
     """同じ経路への要求が1分に `_RATE_MAX` を超えないように、必要なら待つ"""
@@ -120,11 +127,17 @@ def _get(path: str, params: dict | None = None, key: str = "") -> object:
     url = f"{API}{path}" + (f"?{qs}" if qs else "")
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "Accept": "application/json"})
     _pace(path)
+    transient = 0
     for attempt in range(8):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
+            if e.code in _TRANSIENT_HTTP and transient < _TRANSIENT_TRIES - 1:
+                transient += 1
+                print(f"[warn] {e.code} {path}: 一時的な失敗とみて{10 * transient}秒待ってやり直す", file=sys.stderr)
+                time.sleep(10 * transient)
+                continue
             if e.code == 429 and attempt < 7:
                 # /logsは30回/分。**Ratelimit-Resetは「あと何秒か」で返る**（UTCの時刻ではない。
                 # 時刻として読んでいたため `float(reset) - time.time()` が大きな負になり、毎回1秒しか
@@ -142,6 +155,13 @@ def _get(path: str, params: dict | None = None, key: str = "") -> object:
                 continue
             body = e.read().decode("utf-8", "replace")[:300]
             raise RuntimeError(f"Render API {e.code} {path}: {body}") from e
+        except (TimeoutError, ConnectionError, urllib.error.URLError) as e:
+            # HTTPErrorはURLErrorの子なので上で先に拾っている。ここに来るのは応答そのものが来なかった場合
+            if transient >= _TRANSIENT_TRIES - 1:
+                raise
+            transient += 1
+            print(f"[warn] {type(e).__name__} {path}: {e} → {10 * transient}秒待ってやり直す", file=sys.stderr)
+            time.sleep(10 * transient)
     raise RuntimeError(f"Render API 429が続く: {path}")
 
 
@@ -881,7 +901,9 @@ def plan_windows(path: str, now: datetime, max_windows: int) -> tuple[list[tuple
 def fill_gaps(key: str, name: str, args) -> int:
     """切れ目を古い順に埋め、最後に今の窓を見る。**req=0の窓と失敗した窓は記録しない**
     （記録すると「覆われた」ことになり、次の回で埋め直せなくなる）。
-    埋める窓が1つ失敗したら残りは打ち切って今の窓だけ見る（APIが落ちているとき60窓ぶん失敗を並べない）"""
+    埋める窓が1つ失敗したら残りは打ち切って今の窓だけ見る（APIが落ちているとき60窓ぶん失敗を並べない）。
+    **過去の窓の「点検自体が失敗」は終了コードに入れない**（2026-12-11）。記録しないので次の回が埋め直す。
+    今の窓が失敗したときと、どの窓でも本当の異常が出たときだけ2を返す"""
     now = datetime.now(timezone.utc)
     wins, over = plan_windows(args.append, now, args.max_windows)
     svc, results, skipped, cut = None, [], [], 0
@@ -900,9 +922,10 @@ def fill_gaps(key: str, name: str, args) -> int:
             skipped.append(f"{when}（{'点検が失敗' if not rec['ok'] else 'ログが0件'}）")
         if not rec["ok"] and not is_now:
             cut = len(wins) - 1 - k - 1
-        results.append((when, h, text, problems))
+        results.append((when, h, text, problems, not rec["ok"] and not is_now))
     latest = results[-1][2]
-    bad = [(w, h, p) for w, h, _, p in results if p]
+    bad = [(w, h, p) for w, h, _, p, past_fail in results if p and not past_fail]
+    past_failed = [w for w, _, _, _, past_fail in results if past_fail]
     lines = [latest, "", f"### 記録の切れ目の埋め: {len(results)}窓（{results[0][0]}〜{results[-1][0]} JST）"]
     if over:
         lines.append(f"- 上限{args.max_windows}窓を超えた。残り{over}窓は次の回で埋める")
@@ -912,13 +935,18 @@ def fill_gaps(key: str, name: str, args) -> int:
         lines.append("- 最後の記録から1時間たっていないので、今の窓は見ただけで記録していない")
     if skipped:
         lines.append("- 記録しなかった窓（次の回でまた試す）: " + "、".join(skipped))
-    for w, h, _, p in results[:-1]:   # 今の窓の異常は上の要約に出ている
+    if past_failed:
+        lines.append("- 過去の窓の点検の失敗（" + "、".join(past_failed) + "）は判定に入れていない。次の回で埋め直す")
+    for w, h, _, p, _ in results[:-1]:   # 今の窓の異常は上の要約に出ている
         if p:
             lines.append(f"- {w}（{h:g}時間）: " + " / ".join(p))
     text = "\n".join(lines)
     print(text)
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8")
+    if past_failed and os.getenv("GITHUB_ACTIONS") == "true":
+        # ジョブは緑のまま、実行ページに黄色の注記だけ残す
+        print(f"::warning title=Render点検::過去の窓の点検が失敗（{'、'.join(past_failed)} JST）。次の回で埋め直す")
     problems = [x for _, _, p in bad for x in p]
     return 2 if (problems and args.strict) else 0
 
