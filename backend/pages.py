@@ -27,7 +27,7 @@ TITLES = {
 }
 NAV = {"ja": ("画面へ戻る", "使い方", "使い方の動画", "コラム", "プライバシーポリシー", "利用規約", "運営者", "更新情報"),
        "en": ("Back to the app", "How to use", "How-to videos", "Articles", "Privacy policy", "Terms", "About", "Updates")}
-UPDATED = {"ja": "最終更新: 2026年12月1日", "en": "Last updated: December 1, 2026"}
+UPDATED = {"ja": "最終更新: 2026年12月12日", "en": "Last updated: December 12, 2026"}
 OFFICIAL = "https://tobokegao.github.io/ja/about/", "https://tobokegao.github.io/about/"
 CONTACT_FORM = "https://forms.gle/2ktpQAXMjJrkFJFz8"   # お問い合わせフォーム（Googleフォーム。2026-09-19）
 
@@ -94,7 +94,8 @@ information is also fetched as it appears on US iTunes.</li>
 
 <h2>Data storage and retention</h2>
 <p>Data you are editing is saved in your browser, and a backup is temporarily kept on the server so that you can resume your work.
-Images and share pages created with the share feature are deleted automatically {days} days after they are created. For details,
+Images and share pages created with the share feature have no expiry date, but once they are more than {days} days old, the oldest may be
+deleted if storage runs short. For details,
 please see the <a href="/privacy?lang=en">privacy policy</a>.</p>
 
 <h2>FAQ</h2>
@@ -155,7 +156,7 @@ and share the music they love. When sharing, please follow the terms of use and 
 </ul>
 
 <h2>データの保存と保持期間</h2>
-<p>編集中のデータはお使いのブラウザに保存され、作業を再開できるようサーバー側にもバックアップが一時保持されます。共有機能で生成された画像および共有ページは、作成から{days}日が経過すると自動的に削除されます。詳しくは<a href="/privacy">プライバシーポリシー</a>をご確認ください。</p>
+<p>編集中のデータはお使いのブラウザに保存され、作業を再開できるようサーバー側にもバックアップが一時保持されます。共有機能で生成された画像および共有ページに保存期限はありませんが、作成から{days}日を経過したものは、保存容量が不足した場合に古いものから削除することがあります。詳しくは<a href="/privacy">プライバシーポリシー</a>をご確認ください。</p>
 
 <h2>よくある質問</h2>
 <p>操作の一つひとつを数秒の動画で見たいときは、<a href="/howto">使い方の動画</a>をどうぞ。</p>
@@ -182,8 +183,11 @@ def _privacy(lang: str, days: int) -> str:
 <li><b>Grid editing data:</b> The tracks placed in cells, the title and the display/output settings are saved in your browser
 (local storage). To let you restore your session, a temporary backup is also kept on the server, linked to a random ID issued for
 each browser. It contains no personally identifying information such as your name or email address.</li>
-<li><b>Shared images and share pages:</b> When you share, the image data and layout data (including any notes you wrote for each track) are stored on Cloudflare R2. Notes are shown on the share page to anyone with its URL. This data is
-permanently deleted automatically {days} days after it is created. From the device and browser you shared from, you can also delete it yourself earlier or remove it from everyone's grids (the key for this is kept in your browser's local storage).</li>
+<li><b>Shared images and share pages:</b> When you share, the image data and layout data (including any notes you wrote for each track) are stored on Cloudflare R2. Notes are shown on the share page to anyone with its URL. This data has
+no expiry date, but once it is more than {days} days old, the oldest data may be permanently deleted if storage runs short (shares created
+before the change on December 12, 2026 are deleted automatically {days} days after they were created, unless “Keep this share” was chosen).
+From the device and browser you shared from, you can also delete a share yourself, remove it from everyone's grids, or choose “Keep this share”
+so that it is among the last to be deleted (the key for this is kept in your browser's local storage).</li>
 <li><b>Images uploaded from your device:</b> These are resized appropriately and stored after removing metadata such as location
 information (Exif). They are deleted 90 days after upload.</li>
 <li><b>Everyone's grids:</b> Only data you have allowed to be listed (opted in) when sharing is stored and made searchable within the Site.</li>
@@ -211,7 +215,7 @@ each platform's privacy policy.</p>
 
 <h2>5. Requests to delete data</h2>
 <p>You can reset your working data at any time by using “Remove all tracks” in the editor or by deleting (clearing) this site's data in
-your browser. Shared data is erased automatically after {days} days; if you would like it removed before then, please tell us through the
+your browser. To have shared data removed, press “Delete this share” on the device and browser you shared from, or tell us through the
 <a href="{CONTACT_FORM}" rel="noopener noreferrer" target="_blank">contact form</a> with the share URL.</p>
 
 <h2>6. Changes to this policy</h2>
@@ -224,7 +228,7 @@ The latest version is always published on this page.</p>
 <h2>1. 当サイトが保存する情報</h2>
 <ul>
 <li><b>グリッドの編集データ：</b>マスに配置したトラック、タイトル、表示・出力設定は、お使いのブラウザの保存領域（ローカルストレージ）に保存されます。また、セッションを復元できるようにするため、ブラウザごとに発行されるランダムなIDと紐づけてサーバーにも一時バックアップを保持します。氏名、メールアドレス等の個人を特定する情報は一切含みません。</li>
-<li><b>共有画像および共有ページ：</b>共有を実行した際、画像データおよび配置データ（トラックごとに書いたメモを含みます）をCloudflare R2に保存します。メモは共有ページで、URLを知っている人が見られます。これらのデータは生成から{days}日後に自動で削除されます。共有した端末・ブラウザからは、期限の前に自分で消したり、みんなのグリッドから外したりもできます（そのための鍵をブラウザのローカルストレージに保存します）。</li>
+<li><b>共有画像および共有ページ：</b>共有を実行した際、画像データおよび配置データ（トラックごとに書いたメモを含みます）をCloudflare R2に保存します。メモは共有ページで、URLを知っている人が見られます。これらのデータに保存期限はありませんが、生成から{days}日を経過したものは、保存容量が不足した場合に古いものから削除することがあります。2026年12月12日の変更より前に生成された共有は、「共有を残す」を選んだものを除き、生成から{days}日後に自動で削除されます。共有した端末・ブラウザからは、自分で消したり、みんなのグリッドから外したり、「共有を残す」で削除の順番を最後にしたりもできます（そのための鍵をブラウザのローカルストレージに保存します）。</li>
 <li><b>端末からアップロードされた画像：</b>適切なサイズへのリサイズを行い、位置情報などのメタデータ（Exif）を削除したうえで保存します。保存から90日で削除します。</li>
 <li><b>みんなのグリッド：</b>共有時に「みんなのグリッドに載せる」にチェックを入れたデータに限り、当サイト内の検索対象として公開・保存されます。</li>
 </ul>
@@ -241,7 +245,7 @@ The latest version is always published on this page.</p>
 <p>当サイトは、第三者配信の広告サービスを利用していません。画面の広告欄（「PR」と書いてある欄）は、運営者自身の音楽リリースの宣伝です。</p>
 
 <h2>5. データの削除依頼</h2>
-<p>作業中のデータは、編集画面の「トラックを全て外す」を押すか、ブラウザのサイトデータを削除（クリア）することでいつでも初期化できます。共有済みのデータは{days}日後に自動消去されますが、期限前の早期削除をご希望の場合は、該当の共有URLを明記のうえ、<a href="{CONTACT_FORM}" rel="noopener noreferrer" target="_blank">お問い合わせフォーム</a>からご連絡ください。</p>
+<p>作業中のデータは、編集画面の「トラックを全て外す」を押すか、ブラウザのサイトデータを削除（クリア）することでいつでも初期化できます。共有済みのデータの削除をご希望の場合は、共有した端末・ブラウザから「共有を消す」を押すか、該当の共有URLを明記のうえ、<a href="{CONTACT_FORM}" rel="noopener noreferrer" target="_blank">お問い合わせフォーム</a>からご連絡ください。</p>
 
 <h2>6. ポリシーの改定</h2>
 <p>本プライバシーポリシーは、法令の改正やサービスの機能追加・変更に応じて予告なく改定されることがあります。常に最新の内容を本ページに掲載します。</p>
@@ -288,7 +292,9 @@ to store, display and share it on the Site.</li>
 <ol class="steps">
 <li>Images and share pages created with the share feature can be viewed by anyone who knows their URL.</li>
 <li>Content shared with “Add to everyone's grids” turned on appears in search results and lists within the Site.</li>
-<li>Shared content is deleted automatically {days} days after it is created.</li>
+<li>Shared content has no expiry date. However, once it is more than {days} days old, the oldest content may be deleted if storage runs
+short, and content may also be deleted for operational reasons. Content shared before the change on December 12, 2026 is deleted
+automatically {days} days after it was created, unless “Keep this share” was chosen.</li>
 <li>Content that violates these terms, or about which a rights holder or another party has made a legitimate complaint, may be deleted
 without prior notice.</li>
 <li>If you find a problematic share, please let us know through “Report inappropriate content” on the share page.</li>
@@ -375,7 +381,7 @@ Japanese and English versions differ, the Japanese version prevails.</p>
 <ol class="steps">
 <li>共有機能を用いて作成された画像および共有ページは、該当するURLを知るすべての第三者が閲覧できる状態となります。</li>
 <li>「みんなのグリッドに載せる」を選択して共有されたコンテンツは、当サイト内の検索結果や一覧ページに表示されます。</li>
-<li>共有されたコンテンツは、作成から{days}日が経過した時点で自動的に削除されます。</li>
+<li>共有されたコンテンツに保存期限はありません。ただし、作成から{days}日を経過したものは、保存容量が不足した場合に古いものから削除することがあり、当サイトの運営上の都合により削除することもあります。2026年12月12日の変更より前に作成されたコンテンツは、「共有を残す」を選んだものを除き、作成から{days}日が経過した時点で削除されます。</li>
 <li>本規約に違反するコンテンツや、権利者等から正当な申し立てがあったコンテンツは、事前通知なく削除することがあります。</li>
 <li>問題のある共有を発見した場合は、共有ページ内の「問題のある内容を報告する」よりご連絡ください。</li>
 </ol>
@@ -465,6 +471,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-12", "共有URLの期限をなくしました。作成から30日を過ぎた共有は、保存容量が足りないときにだけ古いものから消します。共有した端末で「共有を残す」を押すと、その共有を消すのはいちばん最後になります。この変更より前に作った共有は、これまでどおり作成から30日で消えます（「共有を残す」を押したものを除きます）。",
+     "Share URLs no longer expire. Shares older than 30 days are deleted, oldest first, only when storage runs short. Pressing “Keep this share” on the device you shared from puts that share last in line. Shares made before this change are still deleted 30 days after they were made, unless “Keep this share” was pressed."),
     ("2026-12-01", "YouTubeの動画のURLに再生リストの印（list=）が付いていて、その再生リストを取れないとき（「高く評価した動画」「後で見る」や非公開のリストなど）、エラーにせず、その動画1本を入れるようにしました。公開の再生リストは、これまでどおりまとめて読み込みます。",
      "When a YouTube video URL carries a playlist marker (list=) and that playlist cannot be loaded (such as “Liked videos”, “Watch later” or a private list), the video itself is now added instead of showing an error. Public playlists are still loaded all at once, as before."),
     ("2026-11-25", "削除や非公開の動画などで画像を取れなかったマスがあるとき、グリッドの上に「画像を取れなかったマスを外す」を表示するようにしました。押すと、そのマスがまとめて空きマスになります（元に戻せます）。プレイリストを取り込むときは、削除や非公開の動画が何トラックあるかも表示します。空きマスがないときに候補を押すと、何も起きないように見えていたので、窓でお知らせするようにしました。",

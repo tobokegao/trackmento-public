@@ -1,4 +1,4 @@
-# 期限を過ぎた共有ファイルをR2から消す（scripts/r2_prune.py）。
+# 期限を過ぎたファイルをR2から消す（scripts/r2_prune.py）。共有は2026-12-12から期限なしで、容量が110 GBを超えたときだけ30日を過ぎたものを古い順に消す。
 # R2のライフサイクル規則はプレフィックスでしか対象を指定できず、共有ファイルの名前はランダムな
 # 12桁なので絞り込めない。空のプレフィックスで規則を作るとfonts/ まで消えて本番のフォントが
 # 404になるため、削除はこのワークフローで行う（fonts/ はscripts/r2_prune.pyが除外する）。
@@ -14,7 +14,7 @@ on:
       hours:
         # 手で回したときの既定も、定期実行と同じ720時間（30日）にする。168のままだと、
         # 既定のまま実行しただけで7〜30日前の共有（約9GB）が消え、30日保存の約束を破る（2026-09-19に気付いた）
-        description: "これより古いものを消す（時間）"
+        description: "共有を必ず残す時間（切り替え前の共有とlisted/ などはこれより古いものを消す）"
         default: "720"
       apply:
         description: "実際に消す（falseなら数えるだけ）"
@@ -43,12 +43,15 @@ jobs:
           PYTHONUTF8: "1"
         run: |
           hours="${{ inputs.hours || '720' }}"
+          # 共有は30日を過ぎても日数では消さず、バケット全体がこれを超えたときだけ古い順に消す（2026-12-12）。
+          # Renderの SHARE_BUDGET_GB（120。超えると共有を受け付けない）より10 GB手前。片方を変えたらもう片方も見直す
+          budget="110"
           # --appendで種類ごとの件数と容量を1行残す。掃除はどのみち全件を一覧するので、
           # ここに相乗りすれば運用ボードの「R2の使用量」に追加のClass Aを払わずに済む
           if [ "${{ inputs.apply || 'true' }}" = "true" ]; then
-            python scripts/r2_prune.py --older-than-hours "$hours" --apply --append metrics/r2.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+            python scripts/r2_prune.py --older-than-hours "$hours" --budget-gb "$budget" --apply --append metrics/r2.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            python scripts/r2_prune.py --older-than-hours "$hours" --append metrics/r2.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+            python scripts/r2_prune.py --older-than-hours "$hours" --budget-gb "$budget" --append metrics/r2.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
       # 記録を残す（render-check.ymlと同じやり方。metrics/ はbuildFilterに無いのでデプロイは走らない）

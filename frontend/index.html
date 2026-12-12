@@ -1985,7 +1985,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
             <div class="check check-sep"><input type="checkbox" id="opt-listed" aria-labelledby="listed-text"><span id="listed-text"><span id="listed-pre"></span><a id="find-link" href="/find" target="_blank" rel="noopener">みんなのグリッド</a>に載せる</span></div>
         </div>
         <p class="msg msg-under">チェックを入れると、共有されたグリッドがトラック名・アーティスト名で探せるようになります。チェックを入れなければ、URLを知っている人だけが見られます。</p>
-        <p class="msg msg-under">共有URLは __RETENTION__ 日で消えます。長く残すときは「並びを保存」でファイルにしておくと、あとで読み込めます。</p>
+        <p class="msg msg-under">共有URLに期限はありません。作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります。消されたくない共有は「共有を残す」を押してください。</p>
         <div id="share-done" hidden>
         <div class="share-url"><span class="lbl">共有URL</span><input class="input" id="share-url" type="text" readonly></div>
         <!-- **URLを使うボタンと画像を使うボタンを分ける**（2026-09-26、利用者の選択）。MacのHIGの「関係するものは区切り線でまとめる」と
@@ -2001,6 +2001,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         <!-- **自分の共有をあとから外す・消す**（2026-09-26、利用者の案）。共有したときにサーバーが返した鍵を端末に覚え、
              それを持っている端末だけが頼める。共有ページ・探すページにも同じボタンが出る（backend/share.pyの _owner_script） -->
         <div class="share-own">
+          <button class="btn btn-sm" type="button" id="keep-btn" hidden>共有を残す</button>
           <button class="btn btn-sm" type="button" id="unlist-btn" hidden>みんなのグリッドから外す</button>
           <button class="btn btn-sm" type="button" id="share-del-btn">共有を消す</button>
         </div>
@@ -2263,7 +2264,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
           <p><b>まとめて取る</b>: ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple MusicのURLを貼ると、中のトラックをまとめて取れます（最大500トラック）。取れたあとで「マスに入れる」か「候補に置いて選ぶ」かを選べます。マスに入れるときは、トラックの入っていない空きマスに、番号の若い順で入ります。入りきらない分（マスは最大256）は候補に残ります。<b>SoundCloudのセットとSpotifyのプレイリストはまとめて取れません</b>（それぞれのサービスの決まりに合わせて外しました。トラックごとのURLなら取れます）。URLは改行で区切ると、ちがうサイトのものを混ぜてまとめて取れます。</p>
           <p><b>URLから</b>: Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDB（roxy）に登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。</p>
           <p><b>トラック名の一覧から</b>: 表にアーティスト名とトラック名を1行ずつ入れると、iTunesで1行ずつ探します。名前がぴったり合ったものだけ空きマスに入り、ほかはいちばん近いトラックが候補に並びます。Excelなどの表や、「トラック名をコピー」で書き出した一覧も貼れます。</p>
-          <p><b>保存されるもの</b>: 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（__RETENTION__ 日で消えます）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。</p>
+          <p><b>保存されるもの</b>: 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（期限はありませんが、作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。</p>
     </div>
     <div class="modal-foot"><button class="btn btn-default" type="button" id="src-modal-close">閉じる</button></div>
   </div>
@@ -2667,7 +2668,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "トラックを探す": "Find a track",
         "並びを保存": "Save layout",
         "並びを読み込み…": "Load layout…",
-        "共有URLは __RETENTION__ 日で消えます。長く残すときは「並びを保存」でファイルにしておくと、あとで読み込めます。": "Share URLs expire after __RETENTION__ days. To keep a layout, save it to a file and load it back later.",
+        "共有URLに期限はありません。作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります。消されたくない共有は「共有を残す」を押してください。": "Share URLs have no expiry date. After __RETENTION__ days, the oldest shares may be deleted if storage runs short. To protect a share, press “Keep this share”.",
         "共有URL": "Share URL",
         "SNSに共有": "Share on social",
         "共有ページを開く": "Open share page",
@@ -2757,7 +2758,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "（それぞれのサービスの決まりに合わせて外しました。トラックごとのURLなら取れます）。URLは改行で区切ると、ちがうサイトのものを混ぜてまとめて取れます。": " — we took that out to follow their rules, though a URL for one track still works. Put URLs on separate lines to mix several sites in one go.",
         ": Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDB（roxy）に登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。": ": paste a URL from Bandcamp (track), SoundCloud (track), Spotify (track or album), Apple Music (track), YouTube (video) or Niconico and it picks up the cover or thumbnail along with the title and the artist (or uploader). Spotify gives only the title and the cover, so the artist name is filled in from an iTunes track with the same title (add it yourself if none is found). Video thumbnails are 16:9, so a square cell shows the middle of them. If a video is deleted or private, it falls back to otoDB (roxy) when the work is registered there. A bilibili video works only if it is listed on otoDB (otomad and the like) or VocaDB (Vocaloid and the like); we never contact bilibili itself. A bare ID such as sm12345 or BV… works too.",
         "保存されるもの": "What gets stored",
-        ": 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（__RETENTION__ 日で消えます）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。": ": search terms and fetched thumbnails are cached on the server for a while, but never who searched for them. Images you send with \"Choose an image from this device\" are stripped of metadata such as capture time and location before they are stored. The picture and track list made by \"Share these tracks\" can be seen by anyone who has the URL, and expire after __RETENTION__ days. Saved layouts are keyed by a random per-browser ID, which is never included in the layout data you share.",
+        ": 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（期限はありませんが、作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。": ": search terms and fetched thumbnails are cached on the server for a while, but never who searched for them. Images you send with \"Choose an image from this device\" are stripped of metadata such as capture time and location before they are stored. The picture and track list made by \"Share these tracks\" can be seen by anyone who has the URL. They have no expiry date, but after __RETENTION__ days the oldest may be deleted if storage runs short. Saved layouts are keyed by a random per-browser ID, which is never included in the layout data you share.",
         "01番に入れるトラックを探す": "Find a track for cell 01",
         "サーバー代のおねがい": "A word about server bills",
         "ほかで聴く:": "Also on:",
@@ -2819,6 +2820,10 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     "みんなのグリッド": "everyone's grids",
     "みんなのグリッドから外す": "Remove from everyone's grids",
     "共有を消す": "Delete this share",
+    "共有を残す": "Keep this share",
+    "残す設定にしました。保存容量が足りないときも、この共有を消すのはいちばん最後です。": "This share will now be among the last to go if storage runs short.",
+    "残す設定にできませんでした（{}）。": "Couldn't keep it ({0}).",
+    "保存容量が足りなくて古い共有を消すときも、この共有はいちばん最後まで残します。": "If old shares have to be deleted to free up storage, this one will be among the last to go.",
     "みんなのグリッドから外しました。共有URLはそのまま開けます。": "Removed from everyone's grids. The share URL still works.",
     "外せませんでした（{}）。": "Couldn't remove it ({0}).",
     "共有を消しました。並びはこの画面に残っています。": "The share was deleted. Your layout is still here.",
@@ -3120,18 +3125,22 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
   const RETENTION_DAYS = ((document.querySelector('meta[name="trackmento-retention"]') || {}).content || "").trim();
   /* **自分の共有の鍵**（2026-09-26）。共有したときにサーバーが返すownerKeyを {id: {k, at, l}}で覚える。
      共有ページ・探すページのスクリプト（backend/share.pyのOWNER_STORE）も同じ名前で読む。期限を過ぎたものは書くときに捨てる */
-  const SHARE_KEYS = "trackmento:shareKeys";
+  const SHARE_KEYS = "trackmento:shareKeys", SHARE_KEYS_MAX = 1000;
   let ownShareId = null;
   function readShareKeys() { try { return JSON.parse(localStorage.getItem(SHARE_KEYS) || "{}") || {}; } catch { return {}; } }
   function writeShareKeys(m) { try { localStorage.setItem(SHARE_KEYS, JSON.stringify(m)); } catch { /* 覚えられなければ、あとから消せないだけ */ } }
   function rememberShare(d) {
     ownShareId = d.ownerKey ? d.id : null;
     $("#unlist-btn").hidden = !(d.ownerKey && d.listed);
+    $("#keep-btn").hidden = !d.ownerKey;
     $("#share-del-btn").hidden = !d.ownerKey;
     if (!d.ownerKey) return;
-    const m = readShareKeys(), now = Date.now(), keep = ((+RETENTION_DAYS || 30) + 1) * 864e5;
-    for (const [k, v] of Object.entries(m)) if (!v || now - (v.at || 0) > keep) delete m[k];
+    // **鍵は日数では捨てない**（2026-12-12に共有を期限なしにした。捨てると本人が消せなくなる）。
+    // 増えすぎないよう、新しいものから SHARE_KEYS_MAX 件だけ残す（1件100バイトほど）
+    const m = readShareKeys(), now = Date.now();
     m[d.id] = { k: d.ownerKey, at: now, l: !!d.listed };
+    const ids = Object.keys(m).filter((k) => m[k]).sort((a, b) => (m[b].at || 0) - (m[a].at || 0));
+    for (const k of Object.keys(m)) if (!m[k] || ids.indexOf(k) >= SHARE_KEYS_MAX) delete m[k];
     writeShareKeys(m);
   }
   async function ownerAction(action) {
@@ -3140,7 +3149,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     const r = await fetch(api(`/s/${sid}/${action}`), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: m[sid].k }) });
     const d = await readJson(r);
     if (!r.ok && r.status !== 404) throw new Error(d.detail || `HTTP ${r.status}`);
-    if (action === "delete" || r.status === 404) delete m[sid]; else m[sid].l = false;
+    if (action === "delete" || r.status === 404) delete m[sid]; else if (action === "unlist") m[sid].l = false;
     writeShareKeys(m);
   }
   if (RETENTION_DAYS) {
@@ -5575,6 +5584,14 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     setBtnState(b, "loading");
     try { await ownerAction("unlist"); b.hidden = true; say(els.gridMsg, tr("みんなのグリッドから外しました。共有URLはそのまま開けます。")); }
     catch (err) { say(els.gridMsg, tr`外せませんでした（${err.message}）。`, "error"); }
+    setBtnState(b, null);
+  });
+  /* 共有を残す（2026-12-12）。容量が足りなくて古い共有を消すとき、この共有をいちばん最後に回す */
+  $("#keep-btn").addEventListener("click", async () => {
+    const b = $("#keep-btn");
+    setBtnState(b, "loading");
+    try { await ownerAction("keep"); b.hidden = true; say(els.gridMsg, tr("残す設定にしました。保存容量が足りないときも、この共有を消すのはいちばん最後です。")); }
+    catch (err) { say(els.gridMsg, tr`残す設定にできませんでした（${err.message}）。`, "error"); }
     setBtnState(b, null);
   });
   $("#share-del-btn").addEventListener("click", () => openConfirm(async () => {
@@ -10108,6 +10125,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     ["#native-share-btn", tr("端末の共有の画面を開いて、共有URLをSNSなどに送ります。"), "f-share"],
     ["#open-share", tr("共有ページを新しいタブで開きます。"), "f-share"],
     ["#download", tr("書き出した画像を端末に保存します。"), "f-share"],
+    ["#keep-btn", tr("保存容量が足りなくて古い共有を消すときも、この共有はいちばん最後まで残します。"), null],
     ["#unlist-btn", tr("この共有を「みんなのグリッド」に出さないようにします。共有URLはそのまま使えます。"), "f-find"],
     ["#share-del-btn", tr("この共有を消します。共有URLは開けなくなります。"), null],
     ["#clear-btn", null, "o-clear"],

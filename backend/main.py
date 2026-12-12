@@ -683,7 +683,8 @@ _ROBOTS_DISALLOW = ("/search", "/from-url", "/from-playlist", "/image-proxy", "/
                     "/uploads", "/outputs", "/health", "/render", "/upload", "/share")
 # 共有ページ（`/s/<id>`）を名指しの相手にだけ断る（2026-09-21）。ページ自体は前から `noindex` なので
 # 検索結果には出ていないが、確かめるためのクロールは来続けていた（点検の2時間で検索ボットが102件、
-# `/s/` への要求の70% が人以外）。30日で消えるページなので索引される値打ちがそもそも無い。
+# `/s/` への要求の70% が人以外）。共有は「URLを知っている人だけが見るもの」なので索引させない
+# （2026-12-12に共有を期限なしにしたが、この理由は変わらない。以前は「30日で消えるから」も理由にしていた）。
 # **`User-agent: *` には入れない**。Xなどがリンクカードを作るための取得まで止まってしまう
 _ROBOTS_SHARE_DENY = "/s/"
 # 断る相手は、ログのUA種別（`_UA_KINDS`）の「AI」「検索」と同じ顔ぶれにする（名前を2か所に書かない）。
@@ -1172,14 +1173,16 @@ class OwnerBody(BaseModel):
 
 @app.post("/s/{sid}/unlist")
 @app.post("/s/{sid}/delete")
+@app.post("/s/{sid}/keep")
 async def share_owner_action(request: Request, sid: str, body: OwnerBody) -> dict:
-    """みんなのグリッドから外す（unlist）／共有ごと消す（delete）。鍵が合わなければ403、共有が無ければ404。"""
+    """みんなのグリッドから外す（unlist）／共有ごと消す（delete）／共有を残す（keep、2026-12-12）。
+    鍵が合わなければ403、共有が無ければ404。"""
     _check_owner_tries(request)
     if not share.valid_id(sid):
         raise HTTPException(404, "共有が見つかりません")
     action = request.url.path.rsplit("/", 1)[-1]
     try:
-        await run_in_threadpool(share.unlist if action == "unlist" else share.delete, sid, body.key)
+        await run_in_threadpool({"unlist": share.unlist, "delete": share.delete, "keep": share.keep}[action], sid, body.key)
     except FileNotFoundError:
         raise HTTPException(404, "共有が見つかりません（期限切れか、もう消えています）")
     except share.NotOwner:

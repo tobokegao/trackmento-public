@@ -90,9 +90,26 @@ def share_limits() -> tuple[int, int]:
         return (100, 1500) if public_mode() else (0, 0)
 
 
+# **共有を「期限なし」にした日時（UTC）**（2026-12-12、利用者の判断）。これ以降に作った共有は日数では消さず、
+# R2の使用量が目安（scripts/r2_prune.py の --budget-gb）を超えたときだけ、share_retention_days() 日を過ぎたものから古い順に消す。
+# 本人が「共有を残す」を押したもの（並びのJSONの keep）は、その中でいちばん最後に消す。
+# **これより前に作った共有は、作ったときの約束どおり share_retention_days() 日で消える**（「残す」を押したものを除く）。
+# scripts/r2_prune.py（消す側）と backend/share.py の _expires_text（期限の表示）が同じ値を見る。**動かさない**
+# （前に動かすと30日で消すと伝えた共有が残り、後ろに動かすと期限なしと伝えた共有が30日で消える）
+SHARE_NO_EXPIRY_SINCE = "2026-12-12T13:30:00Z"
+
+
+def share_no_expiry(created_at: str | None) -> bool:
+    """作った日時（`createdAt` と同じ "YYYY-MM-DDTHH:MM:SSZ"）が切り替え以降なら True。読めなければ True（消さない側に倒す）。"""
+    s = created_at or ""
+    if not (len(s) == 20 and s[4] == "-" and s[10] == "T" and s.endswith("Z")):
+        return True
+    return s >= SHARE_NO_EXPIRY_SINCE
+
+
 def share_retention_days() -> int:
-    """共有ファイルが消えるまでの日数（画面の説明文に使う）。実際の削除はR2のライフサイクル規則（scripts/r2_setup.py --days N）。
-    SHARE_RETENTION_DAYS、既定30"""
+    """共有を必ず残す日数（2026-12-12までに作った共有は、この日数で消える）。「みんなのグリッド」で探せる期間にも使う。
+    画面の説明文に入る。実際の削除は scripts/r2_prune.py（GitHub Actionsの r2-prune.yml）。SHARE_RETENTION_DAYS、既定30"""
     try:
         return max(1, int(os.getenv("SHARE_RETENTION_DAYS", "30")))
     except ValueError:

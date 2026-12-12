@@ -1,7 +1,9 @@
 """「トラックを共有」。その時点の並びを画像（JPEG。古い共有はPNG）とJSONのスナップショットとして
 shares/<id>.{jpg,json}に保存し、共有URL（/s/<id>）で画像・曲リスト・「TRACKMENTOで開く」（/?share=<id>）をまとめて見られるようにする。
 
-- idは内容のハッシュ6桁 + 時刻4桁 + 乱数2桁（同じ並びでも押すたびに別id。過去の共有は消えない）
+- idは内容のハッシュ6桁 + 時刻4桁 + 乱数2桁（同じ並びでも押すたびに別id。過去の共有は消えない）。
+  時刻の4桁は約18時間で一周するので、保存の前に同じidが無いか確かめる（`store`）
+- 2026-12-12から共有は期限なし（容量が足りないときだけ古い順に消す。`config.SHARE_NO_EXPIRY_SINCE`、`scripts/r2_prune.py`）
 - outputs/ と違って世代管理で消さない（共有URLが死なないように）
 """
 from __future__ import annotations
@@ -22,7 +24,7 @@ import io
 from PIL import Image
 
 from backend import names, render, shareindex, storage
-from backend.config import public_mode, share_retention_days
+from backend.config import public_mode, share_no_expiry, share_retention_days
 from backend.grids import GridDoc
 from backend.models import BANDCAMP_RE
 
@@ -93,7 +95,7 @@ def image_url(sid: str, ext: str = IMAGE_EXT) -> str:
 
 class BudgetExceeded(Exception):
     def __init__(self, used: int, budget: int, need: int):
-        super().__init__(f"共有の保存容量が上限に達しています（使用{used / 1024**3:.2f} GB / 上限{budget / 1024**3:.2f} GB）。古い共有が期限切れで消えるまでお待ちください")
+        super().__init__(f"共有の保存容量が上限に達しています（使用{used / 1024**3:.2f} GB / 上限{budget / 1024**3:.2f} GB）。古い共有を消して空きができるまで、しばらくお待ちください")
         self.used, self.budget, self.need = used, budget, need
 
 
@@ -134,6 +136,12 @@ def store(doc: GridDoc, image: bytes, og: bytes | None, width: int, height: int,
             og = _og_jpeg(im.convert("RGB"), _bg_rgb(doc.options))
     st = storage.get_storage()
     sid = _new_id(doc)
+    # **同じidがあれば作り直す**（2026-12-12）。時刻の4桁が約18時間で一周するので、同じ並びを共有し直すと
+    # 1/256で前の共有を上書きしていた（前の鍵が効かなくなる）。期限なしにして当たる機会が増えたので確かめる
+    for _ in range(4):
+        if not st.exists(f"{sid}.json"):
+            break
+        sid = _new_id(doc)
     # nameはブラウザごとの固有ID（u-…）。公開JSONに載せると同じ人の共有を突き合わせたり、そのグリッドを読み書きされたりするので外す
     snap = doc.model_dump(exclude={"name", "savedAt"})
     # **あとから自分で外す・消すための鍵**（2026-09-26、利用者の案）。鍵そのものは共有した端末にだけ返し、
@@ -263,6 +271,18 @@ def unlist(sid: str, key: str) -> None:
         st.put(f"{sid}.json", json.dumps(snap, ensure_ascii=False, indent=2).encode("utf-8"), "application/json;charset=utf-8")
 
 
+def keep(sid: str, key: str) -> None:
+    """**共有を残す**（2026-12-12）。並びのJSONに `keep: true` を書く。`scripts/r2_prune.py` は、容量が足りなくて
+    古い共有を消すとき、これをいちばん最後に回す。切り替え前の共有（30日で消えるもの）も、これを付けると30日では消さない。
+    印はJSONの1か所だけに持つ（別のファイルにすると、消すときの消し忘れが起きる）"""
+    snap = _owned(sid, key)
+    if not snap.get("keep"):
+        snap["keep"] = True
+        storage.get_storage().put(f"{sid}.json", json.dumps(snap, ensure_ascii=False, indent=2).encode("utf-8"),
+                                  "application/json;charset=utf-8")
+    _SNAPS.pop(sid, None)
+
+
 def delete(sid: str, key: str) -> None:
     """**共有ごと消す**（取り消せない）。消すものはscripts/delete_share.pyと同じ: 本体画像・カード画像・並び・
     みんなのグリッドの控え。アップロード画像は同じ人の別の並びも使っていることがあるので残す。
@@ -282,7 +302,7 @@ TEXT = {
     "ja": {
         "expired_title": "この共有は見つかりません",
         "expired_og": "この共有は期限切れです。TRACKMENTOで作り直せます",
-        "expired_note": "共有URLは作成から{days}日で消えます。この共有URLは期限切れか、障害対応（保存容量の上限到達）で削除されたものです。"
+        "expired_note": "この共有URLは、期限切れか、保存容量を空けるために消されたか、共有した人が消したものです。"
                         "画像や並びのファイル（「並びを保存」で書き出すJSON）が手元に無い場合は、お手数ですがTRACKMENTOで作り直してください。",
         "make_btn": "TRACKMENTOで作る",
         "open_btn": "TRACKMENTOを開く",
@@ -292,7 +312,7 @@ TEXT = {
         "report_note": "（共有ID {sid}を添えてください）",
         "about_url": "https://tobokegao.github.io/ja/about/",
         "nf_title": "ページが見つかりません",
-        "nf_note": "URLが間違っているか、期限切れで消えたページです。共有URLや画像は作成から{days}日で消えます。",
+        "nf_note": "URLが間違っているか、消えたページです。",
         "busy_title": "アクセスが集中しています",
         "busy_note": "1分ほど待ってからもう一度お試しください。",
         "err_title": "エラーが起きました",
@@ -309,6 +329,9 @@ TEXT = {
         "keep": "画像を保存するか、「TRACKMENTOで開く」→「並びを保存」で並びのファイルにすれば手元に残ります",
         "expires_until": "有効期限: {until}まで（作成から{days}日）",
         "expires_days": "有効期限: 作成から{days}日",
+        # 2026-12-12より後の共有。「永久」とは言い切らない（容量が足りないときは古いものから消す）
+        "expires_none": "期限なし（作成から{days}日を過ぎると、保存容量が足りないときに古いものから消すことがあります）",
+        "expires_kept": "期限なし（「共有を残す」を押した共有です。保存容量が足りないときも、消すのはいちばん最後です）",
         "og_share": "トラック共有サイト #TRACKMENTOからシェア:「{title}」",
         "untitled": "無題",
         "og_share_untitled": "トラック共有サイト #TRACKMENTOからシェア",
@@ -326,6 +349,8 @@ TEXT = {
         "own_note": "この共有は、この端末から作りました。",
         "own_unlist": "みんなのグリッドから外す",
         "own_delete": "共有を消す",
+        "own_keep": "共有を残す",
+        "own_kept": "残す設定にしました。保存容量が足りないときも、この共有を消すのはいちばん最後です。",
         "own_confirm": "消すと、このURLも画像も見られなくなります（取り消せません）。",
         "own_yes": "消す",
         "own_cancel": "やめる",
@@ -362,7 +387,7 @@ TEXT = {
     "en": {
         "expired_title": "This share is gone",
         "expired_og": "This share has expired. Make a new one with TRACKMENTO",
-        "expired_note": "Share URLs disappear {days} days after they are made. This one has either expired or been removed while freeing up storage. "
+        "expired_note": "This share URL has expired, was removed to free up storage, or was deleted by the person who shared it. "
                         "If you do not have the image or the layout file (the JSON that \u201cSave layout\u201d writes) to hand, you will need to build it again in TRACKMENTO.",
         "make_btn": "Make one with TRACKMENTO",
         "open_btn": "Open TRACKMENTO",
@@ -372,7 +397,7 @@ TEXT = {
         "report_note": " (please include the share ID {sid})",
         "about_url": "https://tobokegao.github.io/about/",
         "nf_title": "Page not found",
-        "nf_note": "The URL is wrong, or the page has expired. Share URLs and images disappear {days} days after they are made.",
+        "nf_note": "The URL is wrong, or the page has been removed.",
         "busy_title": "Too many requests right now",
         "busy_note": "Wait about a minute and try again.",
         "err_title": "Something went wrong",
@@ -387,6 +412,8 @@ TEXT = {
         "keep": "save the image, or open it in TRACKMENTO and use “Save layout” to keep the layout as a file",
         "expires_until": "Expires {until} ({days} days after it was made)",
         "expires_days": "Expires {days} days after it was made",
+        "expires_none": "No expiry date (after {days} days, the oldest shares may be deleted if storage runs short)",
+        "expires_kept": "No expiry date (the person who shared it chose “Keep this share”, so it will be among the last to go if storage runs short)",
         "og_share": "Shared from #TRACKMENTO, the track-grid maker: \u201c{title}\u201d",
         "untitled": "Untitled",
         "og_share_untitled": "Shared from #TRACKMENTO, a track grid maker",
@@ -403,6 +430,8 @@ TEXT = {
         "own_note": "You shared this from this device.",
         "own_unlist": "Remove from everyone's grids",
         "own_delete": "Delete this share",
+        "own_keep": "Keep this share",
+        "own_kept": "This share will now be among the last to go if storage runs short.",
         "own_confirm": "The URL and the image will stop working. This can't be undone.",
         "own_yes": "Delete",
         "own_cancel": "Cancel",
@@ -631,9 +660,17 @@ p.note {{ margin: 0; padding: 12px 16px; border: 2px solid #12171b; background: 
 """
 
 
-def _expires_text(created_at: str | None, lang: str = "ja") -> str:
-    """「有効期限: 2026-09-18まで（作成から7日）」。createdAtが読めなければ日数だけ。"""
+def _expires_text(snap: dict, lang: str = "ja") -> str:
+    """期限の一言。**2026-12-12の切り替え（`config.SHARE_NO_EXPIRY_SINCE`）より後の共有は「期限なし」**、
+    「共有を残す」を押したものはその旨。それより前の共有は作ったときの約束どおり
+    「有効期限: 2026-09-18まで（作成から7日）」（createdAtが読めなければ日数だけ）。
+    消す側（`scripts/r2_prune.py`）と同じ切り替えの日時を見る"""
     days = share_retention_days()
+    created_at = snap.get("createdAt")
+    if snap.get("keep"):
+        return t(lang, "expires_kept")
+    if share_no_expiry(created_at):
+        return t(lang, "expires_none", days=days)
     try:
         created = datetime.fromisoformat((created_at or "").replace("Z", "+00:00"))
         until = (created + timedelta(days=days)).astimezone(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
@@ -720,7 +757,7 @@ _OWNER_JS = """
     let d = {}; try { d = await r.json(); } catch {}
     if (r.status === 404) { delete keys[sid]; save(); }
     if (!r.ok) throw new Error(d.detail || `HTTP ${r.status}`);
-    if (action === "delete") delete keys[sid]; else keys[sid].l = false;
+    if (action === "delete") delete keys[sid]; else if (action === "unlist") keys[sid].l = false;
     save();
   };
   const btn = (text, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = text; return b; };
@@ -771,8 +808,18 @@ _OWNER_JS = """
   if (!box || !keys[sid]) return;
   const msg = box.querySelector(".own-msg"), row = box.querySelector(".btns");
   const say = (text) => { msg.textContent = text; };
-  const unlist = btn(T.own_unlist), del = btn(T.own_delete);
-  const reset = () => { row.replaceChildren(); if (box.dataset.listed === "1") row.append(unlist); row.append(del); };
+  const unlist = btn(T.own_unlist), del = btn(T.own_delete), keep = btn(T.own_keep);
+  const reset = () => {
+    row.replaceChildren();
+    if (box.dataset.keep !== "1") row.append(keep);   // 共有を残す（2026-12-12）。押したあとは出さない
+    if (box.dataset.listed === "1") row.append(unlist);
+    row.append(del);
+  };
+  keep.addEventListener("click", async () => {
+    keep.disabled = true;
+    try { await ask(sid, "keep"); box.dataset.keep = "1"; keep.remove(); say(T.own_kept); }
+    catch (e) { keep.disabled = false; say(`${T.own_fail}（${e.message}）`); }
+  });
   unlist.addEventListener("click", async () => {
     unlist.disabled = true;
     try { await ask(sid, "unlist"); box.dataset.listed = ""; unlist.remove(); say(T.own_unlisted); }
@@ -781,9 +828,9 @@ _OWNER_JS = """
   // 消すのは取り消せないので、確認の窓を挟む（ブラウザのconfirmは使わない）
   del.addEventListener("click", async () => {
     if (!(await confirmBox(T.own_confirm, T.own_yes, del))) return;
-    del.disabled = unlist.disabled = true;
+    del.disabled = unlist.disabled = keep.disabled = true;
     try { await ask(sid, "delete"); row.replaceChildren(); say(T.own_deleted); setTimeout(() => location.reload(), 1200); }
-    catch (e) { del.disabled = unlist.disabled = false; say(`${T.own_fail}（${e.message}）`); }
+    catch (e) { del.disabled = unlist.disabled = keep.disabled = false; say(`${T.own_fail}（${e.message}）`); }
   });
   reset();
   box.hidden = false;
@@ -794,7 +841,7 @@ _OWNER_JS = """
 def _owner_script(nonce: str, lang: str, mode: str) -> str:
     """鍵を持っている端末にだけ「外す」「消す」を出す（2026-09-26）。**鍵の無い端末では何も出ない**。
     mode: "page"（共有ページ）/ "find"（探すページ）。文言はサーバーで入れる。CSPのnonceを付ける"""
-    tx = {k: t(lang, k) for k in ("own_note", "own_unlist", "own_delete", "own_confirm", "own_yes", "own_cancel",
+    tx = {k: t(lang, k) for k in ("own_note", "own_unlist", "own_delete", "own_keep", "own_kept", "own_confirm", "own_yes", "own_cancel",
                                    "own_unlisted", "own_deleted", "own_fail", "find_own_done",
                                    "dlg_title", "find_confirm", "find_yes")}
     js = (_OWNER_JS.replace("__T__", json.dumps(tx, ensure_ascii=False).replace("</", "<\\/"))
@@ -1187,10 +1234,10 @@ def page_html(snap: dict, base: str, app_url: str | None = None, lang: str = "ja
   </div>
   <ol>{''.join(rows)}</ol>
   <p class="meta">{t(lang, 'tracks', n=n)} · {snap.get('cols')}×{snap.get('rows')} · {t(lang, 'share_id')} {sid} · {html.escape(snap.get('createdAt') or '')}</p>
-  <p class="meta">{t(lang, 'this_url')}: {base}/s/{sid} · {_expires_text(snap.get('createdAt'), lang)} · {t(lang, 'keep')}</p>
+  <p class="meta">{t(lang, 'this_url')}: {base}/s/{sid} · {_expires_text(snap, lang)} · {t(lang, 'keep')}</p>
   <p class="meta"><a href="{CONTACT_FORM}" target="_blank" rel="noopener noreferrer">{t(lang, "contact_form")}</a>
     · <a href="{CONTACT_FORM}" target="_blank" rel="noopener noreferrer">{t(lang, "report")}</a>{t(lang, "report_note", sid=sid)}</p>
-  <section class="own" id="own" data-sid="{sid}" data-listed="{'1' if snap.get('listed') else ''}" hidden>
+  <section class="own" id="own" data-sid="{sid}" data-listed="{'1' if snap.get('listed') else ''}" data-keep="{'1' if snap.get('keep') else ''}" hidden>
     <p class="note">{t(lang, "own_note")}</p><div class="btns"></div><p class="note own-msg" role="status" aria-live="polite"></p>
   </section>
 </main>

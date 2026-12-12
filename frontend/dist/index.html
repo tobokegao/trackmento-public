@@ -322,7 +322,7 @@
             <div class="check check-sep"><input type="checkbox" id="opt-listed" aria-labelledby="listed-text"><span id="listed-text"><span id="listed-pre"></span><a id="find-link" href="/find" target="_blank" rel="noopener">みんなのグリッド</a>に載せる</span></div>
         </div>
         <p class="msg msg-under">チェックを入れると、共有されたグリッドがトラック名・アーティスト名で探せるようになります。チェックを入れなければ、URLを知っている人だけが見られます。</p>
-        <p class="msg msg-under">共有URLは __RETENTION__ 日で消えます。長く残すときは「並びを保存」でファイルにしておくと、あとで読み込めます。</p>
+        <p class="msg msg-under">共有URLに期限はありません。作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります。消されたくない共有は「共有を残す」を押してください。</p>
         <div id="share-done" hidden>
         <div class="share-url"><span class="lbl">共有URL</span><input class="input" id="share-url" type="text" readonly></div>
         <!-- **URLを使うボタンと画像を使うボタンを分ける**（2026-09-26、利用者の選択）。MacのHIGの「関係するものは区切り線でまとめる」と
@@ -338,6 +338,7 @@
         <!-- **自分の共有をあとから外す・消す**（2026-09-26、利用者の案）。共有したときにサーバーが返した鍵を端末に覚え、
              それを持っている端末だけが頼める。共有ページ・探すページにも同じボタンが出る（backend/share.pyの _owner_script） -->
         <div class="share-own">
+          <button class="btn btn-sm" type="button" id="keep-btn" hidden>共有を残す</button>
           <button class="btn btn-sm" type="button" id="unlist-btn" hidden>みんなのグリッドから外す</button>
           <button class="btn btn-sm" type="button" id="share-del-btn">共有を消す</button>
         </div>
@@ -600,7 +601,7 @@
           <p><b>まとめて取る</b>: ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple MusicのURLを貼ると、中のトラックをまとめて取れます（最大500トラック）。取れたあとで「マスに入れる」か「候補に置いて選ぶ」かを選べます。マスに入れるときは、トラックの入っていない空きマスに、番号の若い順で入ります。入りきらない分（マスは最大256）は候補に残ります。<b>SoundCloudのセットとSpotifyのプレイリストはまとめて取れません</b>（それぞれのサービスの決まりに合わせて外しました。トラックごとのURLなら取れます）。URLは改行で区切ると、ちがうサイトのものを混ぜてまとめて取れます。</p>
           <p><b>URLから</b>: Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDB（roxy）に登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。</p>
           <p><b>トラック名の一覧から</b>: 表にアーティスト名とトラック名を1行ずつ入れると、iTunesで1行ずつ探します。名前がぴったり合ったものだけ空きマスに入り、ほかはいちばん近いトラックが候補に並びます。Excelなどの表や、「トラック名をコピー」で書き出した一覧も貼れます。</p>
-          <p><b>保存されるもの</b>: 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（__RETENTION__ 日で消えます）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。</p>
+          <p><b>保存されるもの</b>: 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（期限はありませんが、作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。</p>
     </div>
     <div class="modal-foot"><button class="btn btn-default" type="button" id="src-modal-close">閉じる</button></div>
   </div>
@@ -740,6 +741,6 @@
 <div class="balloon" id="balloon" role="tooltip" hidden><svg class="balloon-frame" id="balloon-frame" aria-hidden="true"><path class="shade"/><path class="face"/></svg><p id="balloon-text"></p><a id="balloon-video" href="/howto" target="_blank" rel="noopener" hidden>使い方の動画で見る</a></div>
 <div class="balloon-bar" id="balloon-bar" role="status" hidden><span id="balloon-bar-text"></span><button class="btn btn-sm" type="button" id="balloon-off">吹き出しを隠す</button></div>
 
-<script id="app-js" src="app/app.5f3d8474.js"></script>
+<script id="app-js" src="app/app.71fbabe3.js"></script>
 </body>
 </html>
