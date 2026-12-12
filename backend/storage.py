@@ -7,7 +7,8 @@
     R2_PUBLIC_URL … バケットの公開URL（例https://pub-xxxx.r2.devや独自ドメイン）。あればPNGをそこから直接配信して
                     サーバーの転送量を節約する。無ければバックエンドがR2から読んで中継する
     R2_ENDPOINT   … 省略時はhttps://<account_id>.r2.cloudflarestorage.com
-  有効期限はバケットの「オブジェクトライフサイクルルール」で設定する（README参照。既定は30日を推奨）
+  古いものは scripts/r2_prune.py（GitHub Actionsの r2-prune.yml）が消す。バケットのライフサイクル規則は使わない
+  （規則はバケット全体にしか掛けられず、2026-12-12から期限なしにした共有やフォントまで消えるため）
 """
 from __future__ import annotations
 

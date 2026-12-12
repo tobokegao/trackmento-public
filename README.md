@@ -90,8 +90,8 @@ R2の無料枠はストレージ10GB / 月、書き込み100万回、読み出�
 2. バケットのSettings → **Public access** で公開する。**独自ドメインを付ける**のがよい（本番は `https://img.trackmento.com`）。
    `R2.dev subdomain`（`https://pub-xxxx.r2.dev`）は開発用でレート制限があり、マスの多い共有画像を作るときに読み込みが詰まった。
    この公開URLが `R2_PUBLIC_URL`
-3. 古い共有は `scripts/r2_prune.py` で消す（GitHub Actionsの `r2-prune.yml`。既定は720時間＝30日。
-   画像の控え `imgcache/` と検索結果の控え `searchcache/` は7日）。R2のライフサイクル規則は使わない
+3. 古い共有は `scripts/r2_prune.py` で消す（GitHub Actionsの `r2-prune.yml`。共有は期限なしで、バケットが110 GBを超えたときだけ30日を過ぎたものを古い順に消す。
+   画像の控え `imgcache/` は14日、検索結果の控え `searchcache/` は15日）。R2のライフサイクル規則は使わない
    （規則はプレフィックスでしか対象を選べず、共有のファイル名はランダムなので絞れないため）。
    ActionsのSecretsに `R2_ACCOUNT_ID` などを入れておく
 4. R2 → **Manage R2 API Tokens** → Create API token → 権限 "Object Read & Write"、対象バケットをこのバケットに限定
@@ -229,7 +229,7 @@ promo/                  紹介動画（Remotion + Playwright）
 
 ### 検索エンジンに載せる（公開サイト）
 
-- `/robots.txt`（トップだけ許可、API・画像・共有は除外）と `/sitemap.xml` を配る。共有ページ `/s/…` は30日で消えるので `noindex`
+- `/robots.txt`（トップだけ許可、API・画像・共有は除外）と `/sitemap.xml` を配る。共有ページ `/s/…` はURLを知っている人だけが見るものなので `noindex`
 - Googleに載せるには [Search Console](https://search.google.com/search-console) でURLプレフィックス型のプロパティ（`https://trackmento.com/`）を追加し、
   所有権の確認方法に「HTMLタグ」を選ぶ。表示される `<meta name="google-site-verification">` を `frontend/index.html` の `<head>` に書く
   （trackmento.comの分は書いてある。2026-09-10までは環境変数から差し込んでいた）。確認後、「URL検査」→「インデックス登録をリクエスト」でクロールを頼める（反映は数日〜数週間）
