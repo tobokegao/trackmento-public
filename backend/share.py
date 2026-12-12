@@ -272,7 +272,7 @@ def unlist(sid: str, key: str) -> None:
 
 
 def keep(sid: str, key: str) -> None:
-    """**共有を残す**（2026-12-12）。並びのJSONに `keep: true` を書く。`scripts/r2_prune.py` は、容量が足りなくて
+    """**共有を残す**（2026-12-12）。並びのJSONに`keep: true`を書く。`scripts/r2_prune.py`は、容量が足りなくて
     古い共有を消すとき、これをいちばん最後に回す。切り替え前の共有（30日で消えるもの）も、これを付けると30日では消さない。
     印はJSONの1か所だけに持つ（別のファイルにすると、消すときの消し忘れが起きる）"""
     snap = _owned(sid, key)

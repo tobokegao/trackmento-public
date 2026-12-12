@@ -22,15 +22,15 @@ KEEP_PREFIXESに挙げたものは古くても消さない:
                共有は30日で消えるが、手元の並び（localStorage）はずっと残り、そこから画像を指しているので、共有より長く置く
                （利用者と決めた。1か月で約1GB増えるので、90日で約3GBに頭打ちになり、R2の無料の範囲に収まる）
 
-**共有（バケット直下の `<id>.jpg` / `<id>-og.jpg` / `<id>.json`）は日数では消さない**（2026-12-12、利用者の判断）:
+**共有（バケット直下の`<id>.jpg` / `<id>-og.jpg` / `<id>.json`）は日数では消さない**（2026-12-12、利用者の判断）:
   - 共有は**idごとにまとめて**判定し、作った日時は本体画像の最終更新で見る（並びのJSONは「外す」「残す」で
     書き直されて新しくなるので、ファイルごとに見ると画像だけ先に消える）
-  - `config.SHARE_NO_EXPIRY_SINCE` より前に作った共有 … 従来どおり `--older-than-hours`（720時間＝30日）で消す。
-    ただし並びのJSONに `keep: true`（本人が「共有を残す」を押した）があれば残す
-  - それ以降の共有 … 30日を過ぎても残す。**バケット全体が `--budget-gb` を超えるときだけ**、30日を過ぎたものを
-    古い順に消す。`keep: true` のものはいちばん最後（それ以外を消し尽くしても超えるとき）
+  - `config.SHARE_NO_EXPIRY_SINCE`より前に作った共有 … 従来どおり`--older-than-hours`（720時間＝30日）で消す。
+    ただし並びのJSONに`keep: true`（本人が「共有を残す」を押した）があれば残す
+  - それ以降の共有 … 30日を過ぎても残す。**バケット全体が`--budget-gb`を超えるときだけ**、30日を過ぎたものを
+    古い順に消す。`keep: true`のものはいちばん最後（それ以外を消し尽くしても超えるとき）
   - JSONを読めなかった共有は残す側に倒す
-  - `--budget-gb` はRenderの `SHARE_BUDGET_GB`（共有を受け付けなくなる上限）より、山の日の数日ぶん手前に置く
+  - `--budget-gb`はRenderの`SHARE_BUDGET_GB`（共有を受け付けなくなる上限）より、山の日の数日ぶん手前に置く
     （GitHubのcronは遅れることがあり、1日2.5 GB増えた日がある）。0なら容量では消さない
   - `listed/`（みんなのグリッドの控え）はファイルごとに30日で消すまま。探せる期間は30日（`shareindex._alive_after`）
 
@@ -121,9 +121,9 @@ def _created(sh: Share) -> datetime:
 
 def plan(objects, now: datetime, *, share_hours: float, image_hours: float, search_hours: float,
          upload_hours: float, budget_bytes: int, read_keep, since: datetime):
-    """消すキーを決める（純粋な計算。read_keep(sid) → True/False/None はJSONの keep を読む。Noneは読めない）。
-    戻り値: (victims, left, shares_left, notes)。left は残るファイル [(key, size, modified)]、
-    shares_left は残る共有 [Share]、notes は表示用の数。"""
+    """消すキーを決める（純粋な計算。read_keep(sid) → True/False/NoneはJSONのkeepを読む。Noneは読めない）。
+    戻り値: (victims, left, shares_left, notes)。leftは残るファイル [(key, size, modified)]、
+    shares_leftは残る共有 [Share]、notesは表示用の数。"""
     cutoff = now - timedelta(hours=share_hours)
     limits = [(IMAGE_PREFIXES, now - timedelta(hours=image_hours)),
               (SEARCH_PREFIXES, now - timedelta(hours=search_hours)),
@@ -205,7 +205,7 @@ def main() -> int:
                     help=f"{', '.join(UPLOAD_PREFIXES)}を消すまでの時間数（既定2160 = 90日）")
     ap.add_argument("--budget-gb", type=float, default=0.0,
                     help="バケット全体がこれを超えるときだけ、30日を過ぎた共有を古い順に消す（0なら容量では消さない）。"
-                         "Renderの SHARE_BUDGET_GB より手前に置く")
+                         "RenderのSHARE_BUDGET_GBより手前に置く")
     ap.add_argument("--apply", action="store_true", help="実際に削除する（無ければ数えるだけ）")
     ap.add_argument("--append", type=Path,
                     help="種類ごとの件数と容量をJSONLに1行足す（既定metrics/r2.jsonl。運用ボードの元）")

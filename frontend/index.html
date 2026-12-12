@@ -3136,7 +3136,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     $("#share-del-btn").hidden = !d.ownerKey;
     if (!d.ownerKey) return;
     // **鍵は日数では捨てない**（2026-12-12に共有を期限なしにした。捨てると本人が消せなくなる）。
-    // 増えすぎないよう、新しいものから SHARE_KEYS_MAX 件だけ残す（1件100バイトほど）
+    // 増えすぎないよう、新しいものからSHARE_KEYS_MAX件だけ残す（1件100バイトほど）
     const m = readShareKeys(), now = Date.now();
     m[d.id] = { k: d.ownerKey, at: now, l: !!d.listed };
     const ids = Object.keys(m).filter((k) => m[k]).sort((a, b) => (m[b].at || 0) - (m[a].at || 0));
