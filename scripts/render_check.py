@@ -551,8 +551,9 @@ def summarize(svc: dict, hours: float, events: list[dict], la: dict, bw: tuple[s
     deploys = ev_counts.get("deploy_ended", 0)
     # Render側の無停止の入れ替え（2026-12-12）。ダッシュボードでは「Maintenance deploy started/finished」と出る。
     # 12/12 07:38 JSTにこれでuptimeが戻り、「想定外の再起動」で赤になった（障害ではない。新旧の並走も出ていた）。
-    # APIの種類名は資料から `maintenance_*` か `zero_downtime_redeploy_*` と見ているが、実物では未確認なので両方を数え、
-    # 見知らぬ種類は下の「その他」に名前を出す。利用者が入れるメンテナンスモード（maintenance_mode_*）は別物で、数えない
+    # APIでは `zero_downtime_redeploy_started/ended` で来る（12/12に実物で確認。startedのtriggerは
+    # 「Triggered by Render as part of routine infrastructure maintenance」、1回の保守でendedは1つ）。
+    # 資料にある `maintenance_ended` も念のため数え、見知らぬ種類は下の「その他」に名前を出す。利用者が入れるメンテナンスモード（maintenance_mode_*）は別物で、数えない
     upkeep = sum(ev_counts.get(k, 0) for k in UPKEEP_EVENTS)
     other_ev = {k: v for k, v in ev_counts.items() if k not in KNOWN_EVENTS and k not in bad_ev}
     lines.append(f"- イベント: デプロイ{deploys}回（窓の20分前から数える）"

@@ -362,7 +362,7 @@
     しばらく覚えて取りに行かないことが効く
   - 判定の閾値はインスタンスの種類から出す（`PLAN_SPECS` と `_PLAN_RE`。APIは `1c_2g` のような形式を返す）。`CHECK_*` の環境変数で上書きできる
   - 「uptimeのリセットがデプロイ回数より多い」は、無停止デプロイ中に新旧プロセスの `[health]` が交互に出るため一度は誤検知していた。5分以内に続く戻りは同じ入れ替えとしてまとめている
-  - **Render側の保守の入れ替えも数に入れる**（2026-12-12）。12/12 07:38 JSTに、デプロイ0回のままuptimeが戻った（302010→0秒）。点検は「想定外の再起動」として赤にしたが、ダッシュボードのEventsには「Maintenance deploy started/finished（Render periodically runs zero-downtime maintenance…）」と出ていた。障害ではなく、メモリにも余裕があった（rss 299MB、上限512MB）。新旧の並走（戻りの行3）もあった。今はイベントの `maintenance_ended` と `zero_downtime_redeploy_ended` を「保守」として数え、リセットの回数がデプロイと保守の合計を超えたときだけ異常にする。**APIで実際にどの種類名が出るかは未確認**（手元に `RENDER_API_KEY` が無い）。知らない種類は要約の「イベント」の行に「その他: 種類名 件数」として出るので、次の保守のときにそこを見て `UPKEEP_EVENTS` を合わせる。利用者が入れるメンテナンスモード（`maintenance_mode_*`）は別物なので数えない
+  - **Render側の保守の入れ替えも数に入れる**（2026-12-12）。12/12 07:38 JSTに、デプロイ0回のままuptimeが戻った（302010→0秒）。点検は「想定外の再起動」として赤にしたが、ダッシュボードのEventsには「Maintenance deploy started/finished（Render periodically runs zero-downtime maintenance…）」と出ていた。障害ではなく、メモリにも余裕があった（rss 299MB、上限512MB）。新旧の並走（戻りの行3）もあった。今はイベントの `maintenance_ended` と `zero_downtime_redeploy_ended` を「保守」として数え、リセットの回数がデプロイと保守の合計を超えたときだけ異常にする。**APIでは `zero_downtime_redeploy_started` / `_ended` で来る**（12/12に実物で確認。startedの `trigger` は「Triggered by Render as part of routine infrastructure maintenance」、1回の保守でendedは1つ）。知らない種類は要約の「イベント」の行に「その他: 種類名 件数」として出るので、名前が変わったらそこを見て `UPKEEP_EVENTS` を合わせる。利用者が入れるメンテナンスモード（`maintenance_mode_*`）は別物なので数えない
 
 ### 点検で異常が出たときに見る場所（2026-09-27）
 
