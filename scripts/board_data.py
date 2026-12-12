@@ -287,15 +287,15 @@ def watch_items(latest: dict) -> list:
         "level": "watch" if bad else "ok",
     })
 
-    # インスタンスを下げる判断
-    rss, mem_limit = latest.get("rss"), 2048
+    # インスタンスの余裕（Starter: 0.5 CPU・512MB。2026-10-31にStandardの1.0 CPU・2048MBから下げた）
+    rss, mem_limit = latest.get("rss"), 512
     if rss:
         pct = rss / mem_limit * 100
         out.append({
             "t": f"メモリの使いみち: 最大{rss}MB / {mem_limit}MB（{pct:.0f}%）",
-            "d": f"CPUは最大{latest.get('cpu')}（割当1.0）。"
+            "d": f"CPUは最大{latest.get('cpu')}（割当0.5）。"
                  + ("上限に近い。下げてはいけない" if pct >= 80 else
-                    "余っている。1段下げるなら、下の段のメモリに最大値が収まるかを先に見る"),
+                    "余っている。Starterは有料のいちばん下の段で、その下は眠る無料プラン"),
             "level": "watch" if pct >= 80 else "ok",
         })
 

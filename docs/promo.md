@@ -59,6 +59,7 @@ noteの記事用のGIF・写真・表の撮り方。動画そのものの作り�
   - 2026-09-25の撮り直しで11本（前の8本＋ `undo-buttons` / `bg-modes` / `bg-image`）
   - **2026-09-26に11本とも今の画面で撮り直した**（出力オプションのグループボックス・三角・呼び名が変わったため）。台本の直し: 「マス枠」「サムネ余白」は既定で畳んだ「枠とサムネ」の三角の中なので撮る前に開く（`openCellsMore`）、`bg-image` は「画像」を選ぶとまず既定の模様が敷かれ選ぶ窓は開かないので、続けて「画像を選ぶ…」を押す、**`k.arrange` の `only` は `.pane-body` の直の子にしか効かない**ので、出力オプションはグループボックス（`.gbox:has(…)`）を指し、中のほかの欄は `ARRANGE_BG_CSS` で隠す
 - **縦9:16版（Instagramのリール・TikTok向け）**（2026-09-27、利用者の方針転換。X用の小分けの動画はInstagramとTikTokに投稿する）。
+  **2026-10-18に投稿は取りやめた**（利用者の判断）。素材は `promo/out/post/` に残してあり、以下はまた作るときの記録
   録画はそのまま使い、`cd promo && node render_x.mjs [id,…|all] --tall` でRemotionの `XClipTall`（1080x1920）から `promo/out/tall/<id>.mp4`
   - 上にTRACKMENTOの字と6色の帯、その下に**見出し**（`/howto` の問いをそのまま使う。`promo/x_titles.py` が `xclips-titles.json`（promoのpublicの中。gitの外）に書く。
     `/howto` に無い6本だけ `x_titles.py` の `EXTRA` に手で書く）。見出しは `word-break: auto-phrase` で文節ごとに折る
