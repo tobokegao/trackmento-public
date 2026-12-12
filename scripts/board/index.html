@@ -452,7 +452,7 @@
         <div>
           <h3>外の道具</h3>
           <dl class="kv">
-            <dt>添削</dt><dd>Gemini 3.8 flashが枠切れなら回さず、下書きを手で通す。Gemma 4は代わりにならない（09-25に比較。<code>docs/writing.md</code>）</dd>
+            <dt>添削</dt><dd>gemini-4-hydrogen（11-25から有料）がエラーなら回さず、下書きを手で通す。Gemma 4は代わりにならない（09-25に比較。<code>docs/writing.md</code>）</dd>
             <dt>ブラウザ</dt><dd>画面の確認はclaude-in-chrome。性能・ネットワークを詳しく見るときはchrome-devtools-mcp（09-25に追加。外へ送る機能は止めてある）</dd>
             <dt>点検</dt><dd><code>gh workflow run render-check.yml</code>（2時間おきに自動）</dd>
           </dl>
@@ -539,7 +539,7 @@
         <div class="note-block">
           <h3>データの置き場所と保持</h3>
           <dl>
-            <dt>共有画像</dt><dd>R2・30日（<code class="cmd">r2_prune.py</code>）。<span data-r2="shares">25,061件・23.6GB</span>（本体・カード用・並びの合計）</dd>
+            <dt>共有画像</dt><dd>R2・期限なし（12-12から。110 GBを超えたときだけ30日超を古い順に。<code class="cmd">r2_prune.py</code>）。<span data-r2="shares">25,061件・23.6GB</span>（本体・カード用・並びの合計）</dd>
             <dt>画像キャッシュ</dt><dd>R2 14日 ／SQLiteの索引13日。<span data-r2="img">137,961件・4.8GB</span></dd>
             <dt>検索結果の控え</dt><dd>R2 15日・期限はVocaDBだけ14日、ほかは7日（鍵はHMAC・語は残さない）。<span data-r2="search">2,685件</span></dd>
             <dt>並び</dt><dd>ブラウザのlocalStorageが主・サーバーは控え</dd>
@@ -558,7 +558,7 @@
         <div class="note-block">
           <h3>お金</h3>
           <dl>
-            <dt>Render</dt><dd>Standard約 $25/月 ＋ 転送量 $25〜30</dd>
+            <dt>Render</dt><dd>Starter $7/月（10-31にStandardから下げた）＋ 転送量（超過した月だけ）</dd>
             <dt>R2</dt><dd>10GBまで無料・超過 $0.015/GB。<span data-r2="cost">いま28.9GB＝ 月 $0.28</span></dd>
             <dt>下げる判断</dt><dd>アクセスが落ち着いたら1段下げる</dd>
           </dl>

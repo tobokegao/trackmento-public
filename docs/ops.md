@@ -72,14 +72,14 @@
 2. R2のバケットのCORSに `https://trackmento.com` を足す（Cloudflareのダッシュボード。APIトークンでは変えられない）
 3. Renderの環境変数を2つ変える: `PUBLIC_BASE_URL=https://trackmento.com`、`MIGRATE_TO=https://trackmento.com`。
    **`render.yaml` にも同じ値を書く**（Blueprintが巻き戻すため）
-4. Search ConsoleとAdSenseに `trackmento.com` を登録し直す（AdSenseの審査はURLごと。承認前に移すのが得）
+4. Search ConsoleとAdSenseに `trackmento.com` を登録し直す（AdSenseの審査はURLごと。承認前に移すのが得。AdSenseは2026-11-16にやめた）
 5. 案内ページ・Xのプロフィール・`vocadb.py` のUA・`keepalive.yml` のURLを新しいドメインに直す
 6. **`MIGRATE_TO` は数か月そのままにする**。古いリンクを開く人が居る限り、引っ越しの窓口として働く
 
 ## 本番はどう動いているか（デプロイ）
 
 - **Render**（`render.yaml` のBlueprint＋ `Dockerfile`）。`master` にpushすると自動でデプロイ。
-  ヘルスチェックは `/health`。インスタンスはStandard（`1c_2g`）
+  ヘルスチェックは `/health`。インスタンスはStarter（`0.5c-512mb`。2026-10-31にStandardの `1c_2g` から下げた）
 - **デプロイのたびにコンテナのディスクが消える**。つまり `cache.sqlite3`（検索結果と画像の対応）も消える。
   そのままだとR2に画像があるのに配信元から取り直すので、**起動時に `imgcache/` を一覧して索引を作る**
   （`imageproxy.py` の `_seed_r2_index`。起動ログの `[storage] imgcacheの索引: N件`）。
@@ -90,7 +90,7 @@
   レート制限があり256マスの書き出しで詰まった。ドメインを当ててからは制限が無く、実測で大幅に速くなった。
   **コードの変更は要らず、`R2_PUBLIC_URL` を差し替えるだけ**（CSPもCORSもそこから組む）
 - **GitHub Actions**: `render-check.yml`（2時間おきの点検、異常ならIssue）、`r2-prune.yml`（共有は期限なしで容量が110 GBを超えたときだけ、`imgcache/`は14日・`searchcache/`は15日で掃除）、
-  `audit.yml`（依存の脆弱性と起動テスト）、`pages.yml`。`keepalive.yml` はStandardにしてから止めてある
+  `audit.yml`（依存の脆弱性と起動テスト）、`pages.yml`。`keepalive.yml` は有料のインスタンスにしてから止めてある
 
 - R2（`backend/storage.py`）: 共有画像・並びJSON・アップロード画像・分割フォントの置き場所。バケット `trackmento-shares`、公開URLは `R2_PUBLIC_URL`。**転送量が無料なので、Renderの課金対象から逃がしたいものはここに置く**
   - バケットの設定（CORS・ライフサイクル）はAPIトークンの権限では変えられない。Cloudflareのダッシュボードから操作する。CORSは本番と `localhost:8000` / `127.0.0.1:8000` をGETで許可済み（Canvasはfetch + `createImageBitmap` で読むので、これが無いと共有画像を作れない）
