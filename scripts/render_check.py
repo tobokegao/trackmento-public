@@ -151,6 +151,11 @@ def _iso(t: datetime) -> str:
 
 RESTART_WINDOW_S = 300   # この秒数内に続くuptimeの戻りは、同じ入れ替え（新旧の並走）とみなす
 
+# Render側の保守の入れ替え（終わりの方だけ数える。1回の保守で1つ）と、要約で「その他」に出さない種類
+UPKEEP_EVENTS = ("maintenance_ended", "zero_downtime_redeploy_ended")
+KNOWN_EVENTS = {"deploy_started", "deploy_ended", "build_started", "build_ended", "server_available",
+                "maintenance_started", "zero_downtime_redeploy_started", *UPKEEP_EVENTS}
+
 
 def _dt(s: str) -> datetime | None:
     try:
@@ -544,7 +549,16 @@ def summarize(svc: dict, hours: float, events: list[dict], la: dict, bw: tuple[s
         ev_counts[ev.get("type", "?")] += 1
     bad_ev = {k: v for k, v in ev_counts.items() if k in ("server_failed", "server_restarted", "server_hardware_failure", "service_suspended")}
     deploys = ev_counts.get("deploy_ended", 0)
-    lines.append(f"- イベント: デプロイ{deploys}回（窓の20分前から数える）" + (f"、**再起動・障害{sum(bad_ev.values())}回**（{', '.join(f'{k} {v}' for k, v in bad_ev.items())}）" if bad_ev else "、再起動・障害なし"))
+    # Render側の無停止の入れ替え（2026-12-12）。ダッシュボードでは「Maintenance deploy started/finished」と出る。
+    # 12/12 07:38 JSTにこれでuptimeが戻り、「想定外の再起動」で赤になった（障害ではない。新旧の並走も出ていた）。
+    # APIの種類名は資料から maintenance_* か zero_downtime_redeploy_* と見ているが、実物では未確認なので両方を数え、
+    # 見知らぬ種類は下の「その他」に名前を出す。利用者が入れるメンテナンスモード（maintenance_mode_*）は別物で、数えない
+    upkeep = sum(ev_counts.get(k, 0) for k in UPKEEP_EVENTS)
+    other_ev = {k: v for k, v in ev_counts.items() if k not in KNOWN_EVENTS and k not in bad_ev}
+    lines.append(f"- イベント: デプロイ{deploys}回（窓の20分前から数える）"
+                 + (f"、Renderの保守{upkeep}回" if upkeep else "")
+                 + (f"、**再起動・障害{sum(bad_ev.values())}回**（{', '.join(f'{k} {v}' for k, v in bad_ev.items())}）" if bad_ev else "、再起動・障害なし")
+                 + (f"（その他: {', '.join(f'{k} {v}' for k, v in sorted(other_ev.items()))}）" if other_ev else ""))
     if bad_ev:
         problems.append(f"再起動・障害イベント{sum(bad_ev.values())}回: {', '.join(f'{k} {v}' for k, v in bad_ev.items())}")
     if la["uptime_resets"]:
@@ -552,8 +566,8 @@ def summarize(svc: dict, hours: float, events: list[dict], la: dict, bw: tuple[s
         lines.append(f"- [health] uptimeのリセット: {la['uptime_resets']}回"
                      + (f"（戻りの行は{la['uptime_reset_lines']}。入れ替え中の新旧並走を1回にまとめた）" if la["uptime_reset_lines"] > la["uptime_resets"] else "")
                      + f": {detail}")
-    if la["uptime_resets"] > max(deploys, 0):
-        problems.append(f"uptimeのリセットがデプロイ回数より多い（{la['uptime_resets']}回 > デプロイ{deploys}回）→ 想定外の再起動")
+    if la["uptime_resets"] > deploys + upkeep:
+        problems.append(f"uptimeのリセットがデプロイと保守の回数より多い（{la['uptime_resets']}回 > デプロイ{deploys}回＋保守{upkeep}回）→ 想定外の再起動")
 
     # 帯域（1時間刻み。値の単位はAPIのunitに従ってGB/時 に換算）
     bw_unit, bw_vals = bw
