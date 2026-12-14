@@ -86,7 +86,7 @@ def is_bilibili(url: str) -> bool:
     return h.endswith("bilibili.com") or h == "b23.tv"
 
 
-# **bilibiliの動画ページは叩かない**（2026-09-20）。利用者規約4.2.11が「事前の明確な書面許可なしに、
+# **bilibiliの動画ページは叩かない**（2026-09-20）。利用者規約5.6(3)（2025-05-07施行版。旧4.2.11）が「事前の明確な書面許可なしに、
 # 自動プログラム・スクリプト等でプラットフォームのサービス・コンテンツ・データを取得すること」を禁じており、
 # `api.bilibili.com` のrobots.txtも `User-agent: * / Disallow: /` で全面的に塞いでいる。
 # **すでに並びに入っているbilibiliの曲はそのまま映る**（画像のURLはグリッドに残っているため）
@@ -134,6 +134,10 @@ def bilibili_id(url: str) -> tuple[str, int] | None:
         return None
 
 
+class NotListed(ValueError):
+    """bilibiliの動画がotoDBにもVocaDBにも無い。/from-urlは404で返し、画面は手入力の欄にリンク先を入れて開く（2026-12-14）"""
+
+
 BILI_NOT_FOUND = ("このbilibiliの動画はotoDBにもVocaDBにも登録が無いため、取り込めません。"
                   "「手入力」で、トラック名・アーティスト名・画像のURLと、リンク先に動画のURLを入れてください")
 
@@ -153,7 +157,7 @@ async def fetch_bilibili(url: str, *, client: httpx.AsyncClient | None = None) -
     t = await vocadb.song_by_pv(str(av), service="Bilibili", external_url=page, client=client)
     if t:
         return t
-    raise ValueError(BILI_NOT_FOUND)
+    raise NotListed(BILI_NOT_FOUND)
 
 
 def youtube_id(url: str) -> str | None:

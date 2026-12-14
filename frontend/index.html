@@ -2940,6 +2940,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "（Spotifyからはアーティスト名を取れないので、マスを選んで入力してください）": " (Spotify doesn't give the artist name, so select the cell and add it.)",
         "{}件を候補に入れました。取れなかったもの: {}": "Put {0} in the results. These could not be fetched: {1}",
         "取れませんでした。{}": "Nothing could be fetched. {0}",
+        "このbilibiliの動画はotoDBにもVocaDBにも登録が無いので、「リンク先のURL」に動画のURLを入れておきました。トラック名を入れ、画像を選んで「手入力で追加」を押してください。": "This bilibili video is not listed on otoDB or VocaDB, so its URL is already in \"Link URL\". Enter the track name, choose an image, then press \"Add by hand\".",
         "{}を送っています…": "Uploading {0}…",
         "取り込みました（{}）。トラック名を確認して「手入力で追加」を押してください。": "Uploaded ({0}). Check the track name and press \"Add by hand\".",
         "取り込めませんでした。{}": "Upload failed. {0}",
@@ -4434,8 +4435,24 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     const r = await fetch(api(playlist ? "/from-playlist" : "/from-url"),
       { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }) });
     const d = await readJson(r);
-    if (!r.ok) throw new Error(d.detail || `HTTP ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error(d.detail || `HTTP ${r.status}`), { status: r.status });
     return Array.isArray(d) ? d : [d];   // まとめのときは複数返る
+  }
+
+  /* bilibiliの動画がotoDBにもVocaDBにも無いとき（/from-urlが404）は、手入力の欄を開いてリンク先に動画のURLを入れておく。
+     bilibiliには問い合わせないので、トラック名と画像は利用者が入れる（docs/sources.md の「bilibili」、2026-12-14）。
+     共有リンクに付く ?spm_id_from などは落とし、動画のページのURLにそろえる */
+  function biliPage(line) {
+    const id = /^(?:https?:\/\/(?:www\.|m\.)?bilibili\.com\/video\/)?(BV[0-9A-Za-z]{10}|av\d+)(?:[/?#]|$)/i.exec(line.trim());
+    return id ? `https://www.bilibili.com/video/${id[1]}` : null;
+  }
+  function openManualFor(page) {
+    const sub = $("#sub-manual");
+    if (sub.dataset.collapsed === "true") toggleFold(sub);   // 補助の欄は1つだけ開く決まりなので、URLからの欄は閉じる
+    els.mLink.value = page;
+    say(els.mMsg, tr("このbilibiliの動画はotoDBにもVocaDBにも登録が無いので、「リンク先のURL」に動画のURLを入れておきました。トラック名を入れ、画像を選んで「手入力で追加」を押してください。"));
+    sub.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    els.mTitle.focus({ preventScroll: true });
   }
 
   els.bcForm.addEventListener("submit", async (e) => {
@@ -4458,9 +4475,19 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     say(els.bcMsg, lines.length > 1 ? tr`${lines.length}件を取得中…` : "");
     // 相手のサイトに一度に投げないよう順番に。取れなかったものは飛ばして続ける
     const got = [], failed = [];
+    let notListed = null;   // 1本だけ貼って、登録の無いbilibiliの動画だったときのURL
     for (const [i, u] of lines.entries()) {
       if (lines.length > 1) say(els.bcMsg, tr`${i + 1}/${lines.length}件目を取得中…`);
-      try { got.push(...await fetchOneUrl(u)); } catch (err) { failed.push(`${u.slice(0, 30)}…（${err.message}）`); }
+      try { got.push(...await fetchOneUrl(u)); } catch (err) {
+        failed.push(`${u.slice(0, 30)}…（${err.message}）`);
+        if (lines.length === 1 && err.status === 404) notListed = biliPage(u);
+      }
+    }
+    if (notListed) {
+      setBtnState(els.bcBtn, null);
+      say(els.bcMsg, "");
+      openManualFor(notListed);
+      return;
     }
     if (got.length) { els.bcUrl.value = ""; fitUrlBox(); }
     // Spotifyのアーティスト名をiTunesで補う（下のspotifyArtistNames）

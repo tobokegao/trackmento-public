@@ -20,7 +20,7 @@ from backend.loadstats import _note_srch
 from backend.logutil import brief
 from backend.merge import merge
 from backend.models import Track
-from backend.sources import discogs, fromurl, itunes, musicbrainz, otodb, playlist, vocadb
+from backend.sources import discogs, fromurl, itunes, musicbrainz, otodb, playlist, video, vocadb
 
 router = APIRouter()
 
@@ -291,6 +291,8 @@ async def from_url(request: Request, body: BandcampBody) -> Track:
     label, _ = fromurl.resolve(url)
     try:
         return await fromurl.fetch(url, client=request.app.state.http)   # 直接取れなければroxyにフォールバックする
+    except video.NotListed as e:   # 登録の無いbilibiliの動画。画面はこの404を見て手入力の欄を開く
+        raise HTTPException(404, str(e)) from e
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     except httpx.HTTPStatusError as e:

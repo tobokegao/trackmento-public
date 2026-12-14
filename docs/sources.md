@@ -194,7 +194,7 @@ YouTubeの取得は **Data API（`videos.list`）**が主になった（概要�
 
 ## bilibili（2026-09-24、otoDBとVocaDB経由）
 
-bilibiliの規約4.2.11は自動取得に書面許可を求め、`api.bilibili.com` もrobots.txtで全面Disallowなので、
+bilibiliの規約5.6(3)（2025-05-07施行版。旧4.2.11）はどんな方法での取得にも書面許可を求め、`api.bilibili.com` もrobots.txtで全面Disallowなので、
 **bilibiliには一度も問い合わせない**。動画のURL（`www.bilibili.com/video/BV…` / `av…`、IDだけも可）が貼られたら:
 
 1. BVとavを手元で相互に変換する（`video.bv_to_av` / `av_to_bv`。決まった計算。`av170001` ↔ `BV17x411w7KC` で確かめた）
@@ -208,6 +208,10 @@ bilibiliの規約4.2.11は自動取得に書面許可を求め、`api.bilibili.c
 - 短縮URL（`b23.tv`）は展開にbilibiliへの問い合わせが要るので断る（「開いたあとのURLを貼って」）
 - 収藏夹（まとめ）は中身をbilibiliに聞かないと分からないので、今までどおり読み込まない
 - リンク先（`external_url`）は `https://www.bilibili.com/video/<BV>` に揃える
+- **どちらにも登録が無いとき**（2026-12-14）: `video.NotListed`（`ValueError` の子）を投げ、`/from-url` は **404** で返す（ほかの失敗は400のまま）。
+  画面はURLを1本だけ貼ったときにこの404を見て、「手入力」の欄を開き、「リンク先のURL」に `https://www.bilibili.com/video/<BV か av>` を入れておく
+  （`biliPage` が共有リンクの `?spm_id_from` などを落とす）。トラック名と画像は利用者が入れる。bilibiliには問い合わせないので、
+  題名やサムネイルを先に入れておくことはできない。複数行を貼ったときは今までどおり「取れなかったもの」に並べるだけ
 
 ## 曲名の正規化（`merge.py` の `_n()` とfrontendの `nkey()`）
 

@@ -27,7 +27,7 @@ TITLES = {
 }
 NAV = {"ja": ("画面へ戻る", "使い方", "使い方の動画", "コラム", "プライバシーポリシー", "利用規約", "運営者", "更新情報"),
        "en": ("Back to the app", "How to use", "How-to videos", "Articles", "Privacy policy", "Terms", "About", "Updates")}
-UPDATED = {"ja": "最終更新: 2026年12月12日", "en": "Last updated: December 12, 2026"}
+UPDATED = {"ja": "最終更新: 2026年12月14日", "en": "Last updated: December 14, 2026"}
 OFFICIAL = "https://tobokegao.github.io/ja/about/", "https://tobokegao.github.io/about/"
 CONTACT_FORM = "https://forms.gle/2ktpQAXMjJrkFJFz8"   # お問い合わせフォーム（Googleフォーム。2026-09-19）
 
@@ -471,6 +471,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-14", "otoDBにもVocaDBにも登録のないbilibiliの動画のURLを貼ったときは、「手入力」の欄を開き、「リンク先のURL」に動画のURLを入れておくようにしました。トラック名と画像を入れて「手入力で追加」を押すと、マスに入れられます。",
+     "When you paste a bilibili video URL that is not listed on otoDB or VocaDB, the “By hand” section now opens with the video URL already in “Link URL”. Enter the track name and an image, then press “Add by hand” to place it in the grid."),
     ("2026-12-12", "共有URLの期限をなくしました。作成から30日を過ぎた共有は、保存容量が足りないときにだけ古いものから消します。共有した端末で「共有を残す」を押すと、その共有を消すのはいちばん最後になります。この変更より前に作った共有は、これまでどおり作成から30日で消えます（「共有を残す」を押したものを除きます）。",
      "Share URLs no longer expire. Shares older than 30 days are deleted, oldest first, only when storage runs short. Pressing “Keep this share” on the device you shared from puts that share last in line. Shares made before this change are still deleted 30 days after they were made, unless “Keep this share” was pressed."),
     ("2026-12-01", "YouTubeの動画のURLに再生リストの印（list=）が付いていて、その再生リストを取れないとき（「高く評価した動画」「後で見る」や非公開のリストなど）、エラーにせず、その動画1本を入れるようにしました。公開の再生リストは、これまでどおりまとめて読み込みます。",

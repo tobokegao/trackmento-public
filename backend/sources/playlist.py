@@ -165,7 +165,7 @@ async def _soundcloud(url: str, client: httpx.AsyncClient) -> list[Track]:
 
 # ---- bilibiliの収藏夹 ----
 # **やめた**（2026-09-20）。理由は `backend/sources/video.py` のfetch_bilibiliと同じ
-# （規約4.2.11が書面許可を要求、`api.bilibili.com` はrobots.txtで全面Disallow）。
+# （規約5.6(3)・旧4.2.11が書面許可を要求、`api.bilibili.com` はrobots.txtで全面Disallow）。
 # 動画ごとのURLは2026-09-24からotoDB・VocaDB経由で取れるが、収藏夹の中身はbilibiliに聞かないと分からない
 
 
