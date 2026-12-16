@@ -114,8 +114,8 @@ noteの記事用のGIF・写真・表の撮り方。動画そのものの作り�
     https://claude.ai/artifact/GZ3kefBb8ouyGpV5fc2MRo。元は `~/Tools/board-style/pages/x-clips-ledger.html`（データは流し込み。セッションのscratchpadのinventory.jsonが元なので、直すときはArtifactのreadで今の版を取る）
 - 譜割りエディタの速度を測るスクリプトは `~/Tools/sherbet-editor/_perf.mjs`（2026-09-25にpromo/から移した。Playwrightでスマホ幅・CPU 1/4にして表示切り替えのmsを3回測る）。そのままでは動かない: editor フォルダの test.html を開く作りだが、sherbet-editor に editor フォルダは無い。Playwrightをimportするのでnode_modulesのあるフォルダ（promo/など）から実行する。2026-12-02に運用ボードのやることから外した
 
-- **`promo/package.json` の `overrides` は外さない**（2026-12-17）。`"semver@^7": "7.8.6"` は Dependabot #62
-  （semver の ReDoS、7.8.6 で修正）を消すためのもの。Remotion は 4.0.550 でも `semver@7.5.3` を固定して入れるので、
-  **Remotion を上げるときもこの行は残す**。外すと同じ警告が戻る。外してよいのは、新しい Remotion が
-  7.8.6 以上を入れるようになったとき（`npm view @remotion/cli@<版> dependencies.semver` で確かめ、
-  `npm ls semver --all` で 7 系が全部 7.8.6 以上になっているのを見てから）
+- **`promo/package.json`の`overrides`は外さない**（2026-12-17）。`"semver@^7": "7.8.6"`はDependabot #62
+  （semverのReDoS、7.8.6で修正）を消すためのもの。Remotionは4.0.550でも`semver@7.5.3`を固定して入れるので、
+  **Remotionを上げるときもこの行は残す**。外すと同じ警告が戻る。外してよいのは、新しいRemotionが
+  7.8.6以上を入れるようになったとき（`npm view @remotion/cli@<版> dependencies.semver`で確かめ、
+  `npm ls semver --all`で7系が全部7.8.6以上になっているのを見てから）
