@@ -120,6 +120,7 @@ def _get(path: str, params: dict | None = None, key: str = "") -> object:
     url = f"{API}{path}" + (f"?{qs}" if qs else "")
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "Accept": "application/json"})
     _pace(path)
+    timeouts = 0
     for attempt in range(8):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -142,6 +143,18 @@ def _get(path: str, params: dict | None = None, key: str = "") -> object:
                 continue
             body = e.read().decode("utf-8", "replace")[:300]
             raise RuntimeError(f"Render API {e.code} {path}: {body}") from e
+        except (TimeoutError, urllib.error.URLError) as e:
+            # 時間切れは待ってから2回まで試し直す。09:07 JSTごろの回でRenderのAPIが30秒以内に
+            # 返さず、点検ごと「異常あり」になっていた（12/03・12/07・12/11・12/16。次の回では
+            # 同じ窓が問題なく取れていたので一時的な遅れ）。2026-12-17。
+            # HTTPErrorはURLErrorの子だが、上のexceptが先に受けるのでここには来ない
+            is_timeout = isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
+            if not is_timeout or timeouts >= 2:
+                raise
+            timeouts += 1
+            wait = 15 * timeouts
+            print(f"[warn] 時間切れ {path} → {wait}秒待って試し直す（{timeouts}/2）", file=sys.stderr)
+            time.sleep(wait)
     raise RuntimeError(f"Render API 429が続く: {path}")
 
 
