@@ -324,7 +324,7 @@ async def unhandled_error(request: Request, exc: Exception) -> Response:
 
 if cors_origins():
     # GitHub Pagesなど別オリジンのフロントから呼べるようにする（Cookieは使わないのでcredentialsは不要）
-    app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["*"], max_age=600)
+    app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["*"], expose_headers=["X-Playlist-Missing"], max_age=600)
 app.add_middleware(GZipText)
 
 # ---------- 簡易レートリミット（IPごと・1分間の回数。公開時の連打・スクレイピング対策） ----------

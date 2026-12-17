@@ -9,7 +9,7 @@ import asyncio
 import time
 
 import httpx
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -265,14 +265,19 @@ class BandcampBody(BaseModel):
 
 
 @router.post("/from-playlist", response_model=list[Track])
-async def from_playlist(request: Request, body: BandcampBody) -> list[Track]:
+async def from_playlist(request: Request, response: Response, body: BandcampBody) -> list[Track]:
     """プレイリスト（まとめ）のURLから複数曲を取る。ニコニコのマイリスト、SoundCloudのセット、
-    bilibiliの収藏夹、Spotifyのプレイリストなど。単体のURLは /from-urlのまま。"""
+    bilibiliの収藏夹、Spotifyのプレイリストなど。単体のURLは /from-urlのまま。
+    相手が総数より少なく渡したときは、その本数を応答ヘッダーX-Playlist-Missingに載せる（2026-12-17。
+    本体は配列のまま。古い画面と cli.py が配列を前提にしているため）"""
     url = body.url.strip()
     if not playlist.is_playlist(url):
         raise HTTPException(400, "プレイリストのURLではありません")
     try:
-        return await playlist.fetch(url, client=request.app.state.http)
+        out = await playlist.fetch(url, client=request.app.state.http)
+        if missing := playlist.MISSING.get():
+            response.headers["X-Playlist-Missing"] = str(missing)
+        return out
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     except httpx.HTTPStatusError as e:

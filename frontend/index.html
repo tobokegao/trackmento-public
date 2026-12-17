@@ -1886,6 +1886,8 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
           <option value="t">推しの「歌ってみた」</option>
           <option value="t">雨の日に聴く曲</option>
           <option value="t">好きな音MAD</option>
+          <!-- 縦長の1列に10本（2026-12-18、利用者の依頼。見本は共有 ac03910f9492）。data-lookで見た目の設定もそろえる（下のTHEME_LOOKS） -->
+          <option value="1x10" data-look="otomad10">音MAD10選</option>
           <option value="t">今月かなり聴いた曲</option>
           <option value="t">好きなボカロ</option>
           <option value="t">文化祭のセトリ</option>
@@ -2786,6 +2788,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "例: 推しの「歌ってみた」": "e.g. Covers by my favorite singer",
         "例: 雨の日に聴く曲": "e.g. Songs for rainy days",
         "例: 好きな音MAD": "e.g. My favorite otomads",
+        "例: 音MAD10選": "e.g. My top 10 otomads",
         "例: 今月かなり聴いた曲": "e.g. On heavy rotation this month",
         "例: 好きなボカロ": "e.g. My favorite Vocaloid songs",
         "例: 文化祭のセトリ": "e.g. Our school festival setlist",
@@ -2892,6 +2895,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "空きマスがありません。画像を取れなかったマスが{}個あります。外して空けますか？": "No empty cells left. {0} cells have images that failed to load. Remove them to make room?",
         "外す": "Remove",
         "うち{}トラックは削除か非公開の動画で、画像を取れないことがあります。": "{0} of them are deleted or private videos, so their images may not load.",
+        "ほかに{}トラックは、ニコニコから受け取れませんでした（表示が制限されている動画など）。動画ごとのURLを貼ると、受け取れることがあります。": "{0} more tracks could not be received from Niconico (for example, videos with restricted viewing). Pasting each video's URL may work.",
         "失敗": "Failed",
         "TRACKMENTOの並びのファイルではないようです。": "This does not look like a TRACKMENTO layout file.",
         "サーバー側の保存（CLIなど）の方が新しいので、そちらを読み込みました。": "The copy saved on the server (from the CLI, say) was newer, so that one was loaded.",
@@ -3036,12 +3040,14 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "推しの「歌ってみた」": "Covers by my favorite singer",
         "雨の日に聴く曲": "Songs for rainy days",
         "好きな音MAD": "My favorite otomads",
+        "音MAD10選": "My top 10 otomads",
         "今月かなり聴いた曲": "On heavy rotation this month",
         "好きなボカロ": "My favorite Vocaloid songs",
         "文化祭のセトリ": "Our school festival setlist",
         "ジャケットが青い曲": "Tracks with blue cover art",
         "作業がはかどるBGM": "Music that helps me focus",
         "ドライブで聴きたい曲": "Songs for a drive",        "お題「{}」にしました（横{} × 縦{}）。": "Set the theme to \"{0}\" ({1} × {2}).",
+        "お題「{}」にしました（横{} × 縦{}。書き出しの比率と背景の色も、このお題の見本に合わせました）。": "Set the theme to \"{0}\" ({1} × {2}). The output ratio and background color now match this theme's example as well.",
         "お題「{}」にしました。": "Set the theme to \"{0}\".",
         "この並びを消す": "Delete layout",
         "空の並びをもう1つ作る。今の並びはそのまま残る": "Start another, empty layout. The current one stays as it is",
@@ -3185,9 +3191,9 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
   /* 題名欄の例は開くたびに変える（2026-09-23、運用ボードのopen-use）。例が「私を構成する9曲」だけだと、
      ほかの決まりで並べた人が「想定と合っているか分からない」と感じるため。選ぶ基準がばらばらな例を混ぜる。
      言語を切り替えても同じ例のままにするので、番号は読み込んだときに1回だけ決める。
-     **中身は「お題」のメニュー（theme-sel）と同じ12個にそろえる**（2026-09-24、利用者の依頼。10-11に「音楽遍歴」、11-08に「30 Track Challenge」を足した）。片方を変えたらもう片方も */
+     **中身は「お題」のメニュー（theme-sel）と同じ13個にそろえる**（2026-09-24、利用者の依頼。10-11に「音楽遍歴」、11-08に「30 Track Challenge」、12-18に「音MAD10選」を足した）。片方を変えたらもう片方も */
   // tr() の形で書く（scripts/check_i18n.pyがtr("…") を拾って英訳と突き合わせるため）
-  const titleExamples = () => [tr("例: 私を構成する9曲"), tr("例: 私の音楽遍歴（中学・高校・大人・今）"), tr("例: 推しの「歌ってみた」"), tr("例: 雨の日に聴く曲"), tr("例: 好きな音MAD"),
+  const titleExamples = () => [tr("例: 私を構成する9曲"), tr("例: 私の音楽遍歴（中学・高校・大人・今）"), tr("例: 推しの「歌ってみた」"), tr("例: 雨の日に聴く曲"), tr("例: 好きな音MAD"), tr("例: 音MAD10選"),
     tr("例: 今月かなり聴いた曲"), tr("例: 好きなボカロ"), tr("例: 文化祭のセトリ"), tr("例: ジャケットが青い曲"), tr("例: 作業がはかどるBGM"),
     tr("例: ドライブで聴きたい曲"), tr("例: 30 Track Challenge")];
   const TITLE_EX_I = Math.floor(Math.random() * titleExamples().length);
@@ -4328,13 +4334,19 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
   const GONE_TITLES = new Set(["削除された動画", "非公開動画", "非公開の動画", "この動画は削除されました",
     "deleted video", "private video", "unavailable video", "unavailable", "已失效视频", "已失效視頻", "失效视频"]);
   const isGone = (title) => GONE_TITLES.has((title || "").trim().replace(/^\[+|\]+$/g, "").toLowerCase());
-  function askPlaylist(tracks) {
+  /* 相手が「全部でn本」と言いながら渡さなかった本数（応答ヘッダーX-Playlist-Missing。2026-12-17）。
+     本番（海外のIP）ではニコニコのセンシティブ判定の動画がマイリストの中身から省かれる。どの動画かは分からないので本数だけ伝える
+     （docs/sources.md の「マイリストから1本抜ける」）。窓を閉じたあとの文にも同じ一言を添えるため、窓を開くときに覚えておく */
+  let plMissing = 0;
+  const missNote = (n) => n ? " " + tr`ほかに${n}トラックは、ニコニコから受け取れませんでした（表示が制限されている動画など）。動画ごとのURLを貼ると、受け取れることがあります。` : "";
+  function askPlaylist(tracks, missing = 0) {
     plPending = tracks;
+    plMissing = missing;
     const empty = state.cells.filter(c => c === null).length;
     const fit = Math.min(empty, tracks.length);
     const gone = tracks.filter(t => isGone(t.title)).length;
     $("#pl-summary").textContent = tr`${tracks.length}トラック 取れました。いまの空きマスは${empty}個です。`
-      + (gone ? tr`うち${gone}トラックは削除か非公開の動画で、画像を取れないことがあります。` : "");
+      + (gone ? tr`うち${gone}トラックは削除か非公開の動画で、画像を取れないことがあります。` : "") + missNote(missing);
     $("#pl-hint").textContent = fit >= tracks.length
       ? tr("「マスに入れる」で、番号の若い空きマスから順に全て入ります。")
       : tr`「マスに入れる」で${fit}トラックが入り、残り${tracks.length - fit}トラックは候補に置きます。`;
@@ -4354,15 +4366,15 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     const put = fillEmptyCells(tracks);
     const rest = tracks.slice(put);
     if (rest.length) {
-      plPutToResults(rest, tr`${put}トラックをマスに入れ、残り${rest.length}トラックを候補に置きました。` + dupNote());
+      plPutToResults(rest, tr`${put}トラックをマスに入れ、残り${rest.length}トラックを候補に置きました。` + dupNote() + missNote(plMissing));
     } else {
-      say(els.bcMsg, tr`${put}トラックをマスに入れました。` + dupNote());
+      say(els.bcMsg, tr`${put}トラックをマスに入れました。` + dupNote() + missNote(plMissing));
     }
   });
   $("#pl-to-results").addEventListener("click", () => {
     const tracks = plPending || [];
     closePlModal();
-    plPutToResults(tracks, tr`候補に${tracks.length}トラックを置きました。押すとマスに入ります。`);
+    plPutToResults(tracks, tr`候補に${tracks.length}トラックを置きました。押すとマスに入ります。` + missNote(plMissing));
   });
   $("#pl-cancel").addEventListener("click", () => { closePlModal(); say(els.bcMsg, tr("やめました。")); });
   $("#pl-modal-backdrop").addEventListener("click", () => { closePlModal(); say(els.bcMsg, tr("やめました。")); });
@@ -4436,7 +4448,9 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
       { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }) });
     const d = await readJson(r);
     if (!r.ok) throw Object.assign(new Error(d.detail || `HTTP ${r.status}`), { status: r.status });
-    return Array.isArray(d) ? d : [d];   // まとめのときは複数返る
+    const out = Array.isArray(d) ? d : [d];   // まとめのときは複数返る
+    out.missing = Math.max(0, parseInt(r.headers.get("X-Playlist-Missing") || "0", 10) || 0);   // 相手が渡さなかった本数（askPlaylistの上）
+    return out;
   }
 
   /* bilibiliの動画がotoDBにもVocaDBにも無いとき（/from-urlが404）は、手入力の欄を開いてリンク先に動画のURLを入れておく。
@@ -4475,10 +4489,11 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     say(els.bcMsg, lines.length > 1 ? tr`${lines.length}件を取得中…` : "");
     // 相手のサイトに一度に投げないよう順番に。取れなかったものは飛ばして続ける
     const got = [], failed = [];
+    let missing = 0;        // まとめの相手が渡さなかった本数の合計（複数行で貼ったときは足す）
     let notListed = null;   // 1本だけ貼って、登録の無いbilibiliの動画だったときのURL
     for (const [i, u] of lines.entries()) {
       if (lines.length > 1) say(els.bcMsg, tr`${i + 1}/${lines.length}件目を取得中…`);
-      try { got.push(...await fetchOneUrl(u)); } catch (err) {
+      try { const ts = await fetchOneUrl(u); got.push(...ts); missing += ts.missing; } catch (err) {
         failed.push(`${u.slice(0, 30)}…（${err.message}）`);
         if (lines.length === 1 && err.status === 404) notListed = biliPage(u);
       }
@@ -4504,7 +4519,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     // まとめ（プレイリスト）を貼っていて、たくさん取れたときは入れ方を選んでもらう。
     // 1曲ずつ貼ったときまで確認を挟むと煩わしいので、まとめのときだけ
     if (got.length > 1 && lines.some(isPlaylistUrl) && !failed.length) {
-      askPlaylist(got);
+      askPlaylist(got, missing);
       return;
     }
     if (got.length) {
@@ -4516,12 +4531,12 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     const noArtist = got.filter(t => t.source === "spotify" && !(t.artist || "").trim()).length;
     if (got.length && !failed.length) {
       const tail = (guessed ? tr("（アーティスト名は、iTunesで同じトラック名のものから補いました。違っていたら、マスを選んで直してください）") : "")
-                 + (noArtist && !ask ? tr("（Spotifyからはアーティスト名を取れないので、マスを選んで入力してください）") : "");
+                 + (noArtist && !ask ? tr("（Spotifyからはアーティスト名を取れないので、マスを選んで入力してください）") : "") + missNote(missing);
       say(els.bcMsg, (got.length === 1 ? tr`候補の先頭に「${got[0].title}」を入れました。押すとマスに入ります。`
                                        : tr`候補の先頭に${got.length}件入れました。押すとマスに入ります。`) + tail);
       if (ask) askSpotifyArtist(ask.t, ask.names);
     } else if (got.length) {
-      say(els.bcMsg, tr`${got.length}件を候補に入れました。取れなかったもの: ${failed.join(" / ")}`, "error");
+      say(els.bcMsg, tr`${got.length}件を候補に入れました。取れなかったもの: ${failed.join(" / ")}` + missNote(missing), "error");
     } else {
       say(els.bcMsg, tr`取れませんでした。${failed.join(" / ")}`, "error");
       setTimeout(() => setBtnState(els.bcBtn, null), 2500);
@@ -5729,6 +5744,14 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
   }
   // お題ごとの行の見出し（<option data-rows>）。tr() の形で書く（check_i18n.pyが拾う）
   const THEME_ROWS = { history: () => [tr("中学"), tr("高校"), tr("大人"), tr("今")] };
+  /* お題ごとの見た目（<option data-look>。2026-12-18、利用者の依頼）。serialize().optionsの一部で、今の設定に重ねて
+     applyOptionsに通す。「音MAD10選」は利用者の共有 ac03910f9492 から、絵に効いている項目だけを写した
+     （背景の画像・グラデーションの項目は共有した本人のアップロードの名残で、bgModeがpickなので絵に出ていないため写さない）。
+     **見た目は「元に戻す」の対象外**（snapGridはマスと控えだけ持つ）なので、選んだときの文で変えたことを伝える */
+  const THEME_LOOKS = {
+    otomad10: { ratio: "9:16", showTitle: true, sidebar: true, overlay: false, numbers: false, trimNames: false,
+                cellRatio: "16:9", cellFit: "crop", bgMode: "pick", bg: "mustard", margin: 0, pad: "normal", gap: 0 },
+  };
   $("#theme-sel").addEventListener("change", (e) => {
     const sel = e.target, o = sel.selectedOptions[0];
     sel.value = "";   // メニューは毎回「見本から選ぶ…」に戻す（続けて同じお題を選び直せるように）
@@ -5739,10 +5762,17 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
       // 大きさの決まったお題は行の見出しも決める（無いお題なら消す。前のお題の見出しが残らないように）
       state.rowLabels = (THEME_ROWS[o.dataset.rows] || (() => []))();
       if (state.rowLabels.length) setRowLabOpen(true);
+      const look = THEME_LOOKS[o.dataset.look];
+      if (look) {
+        applyOptions({ ...serialize().options, ...look });
+        applyPalette();
+        syncControls();
+      }
       resizeGrid(c, r);
       renderGrid();
       state.title = title; els.title.value = title; updateSpec(); save();
-      say(els.gridMsg, tr`お題「${title}」にしました（横${c} × 縦${r}）。`);
+      say(els.gridMsg, look ? tr`お題「${title}」にしました（横${c} × 縦${r}。書き出しの比率と背景の色も、このお題の見本に合わせました）。`
+                            : tr`お題「${title}」にしました（横${c} × 縦${r}）。`);
       return;
     }
     state.title = title; els.title.value = title; updateSpec(); save();
@@ -8755,22 +8785,11 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         cellRatio: state.cellRatio || "1:1", cellFit: state.cellFit || "crop", bg: state.bg, bgCustom: state.bgCustom, bgMode: state.bgMode || "pick", bgImage: state.bgImage || null, bgImageAlpha: state.bgImageAlpha ?? 0.5, bgGrad: state.bgGrad || null, bgImageSrc: state.bgImageSrc || null, bgImageFit: state.bgImageFit || "cover", bgImageTile: state.bgImageTile || "m", margin: state.margin, pad: state.pad || "normal", gap: state.gap },
     };
   }
-  function applyData(d) {
-    if (!d || typeof d !== "object" || !Array.isArray(d.cells)) throw new Error(tr("TRACKMENTOの並びのファイルではないようです。"));
+  /* 見た目の設定（serialize().optionsの形）を検証してstateに当てる。並びの読み込み（applyData）と、
+     見た目つきのお題（THEME_LOOKS。2026-12-18）の両方から使う。無い項目は既定値になるので、一部だけ変えるときは
+     serialize().optionsに重ねて渡す。当てたあとは呼び出し側でapplyPalette・syncControls・描き直しをする */
+  function applyOptions(o) {
     const clamp = (v, lo, hi, dflt) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt;
-    /* 上限はclampGrid（MAX_CELLS 256・1辺MAX_SIDE_CELLS 32）に合わせる。
-       ここを12のままにしていたため、16x16の並びを読み込む／ページを開き直すだけで
-       12x12に縮み、はみ出した112マスが黙って消えていた */
-    const [cols, rows] = clampGrid(clamp(d.cols, 1, MAX_SIDE_CELLS, 3), clamp(d.rows, 1, MAX_SIDE_CELLS, 3));
-    const all = d.cells.map(t => (isTrack(t) ? t : null));
-    const cells = all.slice(0, cols * rows);
-    while (cells.length < cols * rows) cells.push(null);
-    state.cols = cols; state.rows = rows; state.cells = cells;
-    /* 入りきらなかった分は捨てずに控えへ。サイズを戻せば戻ってくる（resizeと同じ扱い） */
-    state.stash = [...all.slice(cols * rows).filter(Boolean),
-                   ...(Array.isArray(d.stash) ? d.stash.filter(isTrack) : [])];
-    state.title = typeof d.title === "string" ? d.title.slice(0, 60) : "";
-    const o = d.options || {};
     state.ratio = o.ratio in RATIOS ? o.ratio : "16:9";
     state.showTitle = o.showTitle !== false; state.overlay = o.overlay === true; state.sidebar = !state.overlay && o.sidebar !== false; state.numbers = o.numbers === true; state.trimNames = o.trimNames !== false; clearViewCells();
     state.cellRatio = o.cellRatio === "16:9" ? "16:9" : "1:1";
@@ -8799,6 +8818,23 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     state.margin = clamp(o.margin, 0, 160, 16);
     state.pad = ["normal", "wide", "xwide"].includes(o.pad) ? o.pad : "normal";
     state.gap = clamp(o.gap, 0, 96, 16);
+  }
+  function applyData(d) {
+    if (!d || typeof d !== "object" || !Array.isArray(d.cells)) throw new Error(tr("TRACKMENTOの並びのファイルではないようです。"));
+    const clamp = (v, lo, hi, dflt) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt;
+    /* 上限はclampGrid（MAX_CELLS 256・1辺MAX_SIDE_CELLS 32）に合わせる。
+       ここを12のままにしていたため、16x16の並びを読み込む／ページを開き直すだけで
+       12x12に縮み、はみ出した112マスが黙って消えていた */
+    const [cols, rows] = clampGrid(clamp(d.cols, 1, MAX_SIDE_CELLS, 3), clamp(d.rows, 1, MAX_SIDE_CELLS, 3));
+    const all = d.cells.map(t => (isTrack(t) ? t : null));
+    const cells = all.slice(0, cols * rows);
+    while (cells.length < cols * rows) cells.push(null);
+    state.cols = cols; state.rows = rows; state.cells = cells;
+    /* 入りきらなかった分は捨てずに控えへ。サイズを戻せば戻ってくる（resizeと同じ扱い） */
+    state.stash = [...all.slice(cols * rows).filter(Boolean),
+                   ...(Array.isArray(d.stash) ? d.stash.filter(isTrack) : [])];
+    state.title = typeof d.title === "string" ? d.title.slice(0, 60) : "";
+    applyOptions(d.options || {});
     state.listed = d.listed === true;   // 読み込んだ並びの指定を引き継ぐ（無ければオフ）
     state.rowLabels = trimRowLabels(d.rowLabels);
     state.cellLabels = trimCellLabels(d.cellLabels);

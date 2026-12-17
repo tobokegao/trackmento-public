@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import html
 import json
 import os
@@ -45,6 +46,12 @@ MAX_ITEMS = 500
 UA = "Mozilla/5.0 (compatible; trackmento/0.1; +https://trackmento.com)"
 
 _NICO_MYLIST_RE = re.compile(r"/mylist/(\d+)")
+
+# **相手が「全部でn本」と言いながら渡さなかった本数**（2026-12-17）。`fetch` の頭で0に戻し、取得の関数が書く。
+# 経路（searchapi.py）はこれを応答ヘッダーX-Playlist-Missingに載せる（応答の形を配列のまま変えないため）。
+# 同じタスクの中で `await` した先の書き込みは呼び出し元から見える（contextvarsはタスクごと）。
+# 今はニコニコのマイリストだけが書く。経緯は docs/sources.md の「マイリストから1本抜ける」
+MISSING: contextvars.ContextVar[int] = contextvars.ContextVar("playlist_missing", default=0)
 _SC_SET_RE = re.compile(r"^/[^/]+/sets/[^/]+")
 _SPOTIFY_PLAYLIST_RE = re.compile(r"/playlist/([A-Za-z0-9]+)")
 _BC_PLAYLIST_RE = re.compile(r"^/[^/]+/playlist/[^/]+")
@@ -118,11 +125,16 @@ async def _nicovideo(url: str, client: httpx.AsyncClient) -> list[Track]:
             continue
         out.append(Track(source="nicovideo", title=title, artist=((v.get("owner") or {}).get("name") or "").strip(),
                          image=image, thumb=image, external_url=f"https://www.nicovideo.jp/watch/{vid}"))
-    # 診断（2026-12-17）: 本番（海外のIP）だけマイリストの1本が欠ける件。ニコニコが返した数と飛ばした分を出す
-    # （mylist/79788069 で手元10件・本番9件。地域の制限か、APIの返事そのものに無いのかを切り分ける）
-    # 件数が合っていても出す（ニコニコ側の総数そのものが減っている場合も見たい）。分かったら外す
-    print(f"[playlist] ニコニコ mylist/{m.group(1)} total={ml.get('totalItemCount')} items={len(items)} "
-          f"invisible={ml.get('hasInvisibleItems')} kept={len(out)} skipped={skipped[:10]}")
+    # ニコニコが総数（totalItemCount）より少なく渡したら、その差を知らせる（2026-12-17）。本番（海外のIP）では
+    # センシティブ判定（視聴ページがHARMFUL_VIDEOで403）の動画が中身から省かれていた。省かれた動画のIDは返事に無いので、
+    # 分かるのは本数だけ。総数が上限（MAX_ITEMS）を超える・続きがある（hasNext）ときは差が出て当然なので数えない
+    total = ml.get("totalItemCount")
+    if isinstance(total, int) and not ml.get("hasNext") and total <= MAX_ITEMS and total > len(items):
+        MISSING.set(total - len(items))
+        print(f"[playlist] ニコニコ mylist/{m.group(1)} total={total} items={len(items)} "
+              f"invisible={ml.get('hasInvisibleItems')} kept={len(out)}")
+    if skipped:
+        print(f"[playlist] ニコニコ mylist/{m.group(1)} 題名か画像の無い動画を飛ばした: {skipped[:10]}")
     await _fill_missing_artists(out, client)
     return out
 
@@ -419,6 +431,7 @@ async def fetch(url: str, *, client: httpx.AsyncClient | None = None) -> list[Tr
         raise ValueError("このプレイリストにはまだ対応していません")
     own = client is None
     client = client or httpx.AsyncClient(timeout=30, follow_redirects=True)
+    MISSING.set(0)
     try:
         try:
             out = await fn(url, client)

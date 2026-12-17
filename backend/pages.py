@@ -27,7 +27,7 @@ TITLES = {
 }
 NAV = {"ja": ("画面へ戻る", "使い方", "使い方の動画", "コラム", "プライバシーポリシー", "利用規約", "運営者", "更新情報"),
        "en": ("Back to the app", "How to use", "How-to videos", "Articles", "Privacy policy", "Terms", "About", "Updates")}
-UPDATED = {"ja": "最終更新: 2026年12月14日", "en": "Last updated: December 14, 2026"}
+UPDATED = {"ja": "最終更新: 2026年12月18日", "en": "Last updated: December 18, 2026"}
 OFFICIAL = "https://tobokegao.github.io/ja/about/", "https://tobokegao.github.io/about/"
 CONTACT_FORM = "https://forms.gle/2ktpQAXMjJrkFJFz8"   # お問い合わせフォーム（Googleフォーム。2026-09-19）
 
@@ -471,6 +471,10 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-18", "「お題」に「音MAD10選」を足しました。選ぶと横1 × 縦10になり、書き出しの比率（縦長）や背景の色なども見本の見た目に合わせます。",
+     "Added “My top 10 otomads” to “Theme”. Picking it sets the grid to 1 × 10 and also matches the example's look, such as the output ratio (portrait) and background color."),
+    ("2026-12-18", "ニコニコ動画のマイリストを貼ったとき、ニコニコから受け取れなかった動画（表示が制限されている動画など）があれば、その本数をお知らせするようにしました。その動画は、動画ごとのURLを貼ると、受け取れることがあります。",
+     "When you paste a Niconico mylist and some videos could not be received from Niconico (for example, videos with restricted viewing), the number of those videos is now shown. Pasting each video's URL may work for them."),
     ("2026-12-14", "otoDBにもVocaDBにも登録のないbilibiliの動画のURLを貼ったときは、「手入力」の欄を開き、「リンク先のURL」に動画のURLを入れておくようにしました。トラック名と画像を入れて「手入力で追加」を押すと、マスに入れられます。",
      "When you paste a bilibili video URL that is not listed on otoDB or VocaDB, the “By hand” section now opens with the video URL already in “Link URL”. Enter the track name and an image, then press “Add by hand” to place it in the grid."),
     ("2026-12-12", "共有URLの期限をなくしました。作成から30日を過ぎた共有は、保存容量が足りないときにだけ古いものから消します。共有した端末で「共有を残す」を押すと、その共有を消すのはいちばん最後になります。この変更より前に作った共有は、これまでどおり作成から30日で消えます（「共有を残す」を押したものを除きます）。",
