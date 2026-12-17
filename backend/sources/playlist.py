@@ -104,17 +104,25 @@ async def _nicovideo(url: str, client: httpx.AsyncClient) -> list[Track]:
         headers={"User-Agent": UA, "X-Frontend-Id": "6", "X-Frontend-Version": "0", "Accept": "application/json"},
     )
     r.raise_for_status()
-    items = ((r.json().get("data") or {}).get("mylist") or {}).get("items") or []
+    ml = (r.json().get("data") or {}).get("mylist") or {}
+    items = ml.get("items") or []
     out: list[Track] = []
+    skipped: list[str] = []
     for it in items:
         v = it.get("video") or {}
         vid, title = v.get("id"), (v.get("title") or "").strip()
         th = v.get("thumbnail") or {}
         image = th.get("largeUrl") or th.get("listingUrl") or th.get("url")
         if not (vid and title and image):
+            skipped.append(f"{vid or it.get('watchId')}:{it.get('status')}")
             continue
         out.append(Track(source="nicovideo", title=title, artist=((v.get("owner") or {}).get("name") or "").strip(),
                          image=image, thumb=image, external_url=f"https://www.nicovideo.jp/watch/{vid}"))
+    # 診断（2026-12-17）: 本番（海外のIP）だけマイリストの1本が欠ける件。ニコニコが返した数と飛ばした分を出す
+    # （mylist/79788069 で手元10件・本番9件。地域の制限か、APIの返事そのものに無いのかを切り分ける）
+    # 件数が合っていても出す（ニコニコ側の総数そのものが減っている場合も見たい）。分かったら外す
+    print(f"[playlist] ニコニコ mylist/{m.group(1)} total={ml.get('totalItemCount')} items={len(items)} "
+          f"invisible={ml.get('hasInvisibleItems')} kept={len(out)} skipped={skipped[:10]}")
     await _fill_missing_artists(out, client)
     return out
 
