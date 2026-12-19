@@ -452,7 +452,7 @@ would be a great encouragement.</p>
 otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated with these services or their operators.</p>
 """
     return f"""
-<p>TRACKMENTOは <b>Tobokegao（とぼけがお）</b>が開発・運営しています。2014年よりゲームボーイを用いた作曲活動を行っているチップチューンアーティストで、自主レーベル「TBKgao」の主宰や、Nintendo Switch用ソフト『YARS RISING』への楽曲提供（「Nouveau Monde」）などを手がけています。</p>
+<p>TRACKMENTOを開発・運営している<b>Tobokegao（とぼけがお）</b>です。2014年からゲームボーイで作曲しているチップチューンアーティストです。自主レーベル「TBKgao」の主宰や、Nintendo Switch用ソフト『YARS RISING』への楽曲提供（「Nouveau Monde」）などをしてきました。</p>
 <p>ボカロのトラックや音MAD、同人音楽など、サブスクで配信されていない作品も含めて「私を構成する曲」の画像を作りたくて、自分用に作り始めたツールです。それをWebサービスとして一般公開しました。</p>
 <p>どんなテーマで並べても大丈夫です。自分が思いつかなかったような使い方を見かけるのが、いちばんの楽しみです。</p>
 
@@ -471,6 +471,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-19", "コラムの題と紹介文を、中身が分かりやすい言い方に直しました。運営者ページの紹介とサーバー代のおねがいの欄も、本人の言葉に寄せました。",
+     "Retitled the articles and rewrote their summaries to say more plainly what each covers. The About page and the server-cost note now read in the creator's own voice."),
     ("2026-12-19", "共有ページのURLをXなどに貼ったときに出るカードの文を、「（題名）をTRACKMENTOで並べました！」の形に変えました。",
      "The link card for a shared page now reads: Made “(title)” on TRACKMENTO!"),
     ("2026-12-19", "トップページのURLをXなどに貼ったときに出るリンクのカードの文を、トップのキャッチコピー「あの頃の音MADも、いま聴いてるこの曲も。」に替えました。",
