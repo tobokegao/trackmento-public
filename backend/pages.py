@@ -27,7 +27,7 @@ TITLES = {
 }
 NAV = {"ja": ("画面へ戻る", "使い方", "使い方の動画", "コラム", "プライバシーポリシー", "利用規約", "運営者", "更新情報"),
        "en": ("Back to the app", "How to use", "How-to videos", "Articles", "Privacy policy", "Terms", "About", "Updates")}
-UPDATED = {"ja": "最終更新: 2026年12月18日", "en": "Last updated: December 18, 2026"}
+UPDATED = {"ja": "最終更新: 2026年12月19日", "en": "Last updated: December 19, 2026"}
 OFFICIAL = "https://tobokegao.github.io/ja/about/", "https://tobokegao.github.io/about/"
 CONTACT_FORM = "https://forms.gle/2ktpQAXMjJrkFJFz8"   # お問い合わせフォーム（Googleフォーム。2026-09-19）
 
@@ -102,7 +102,7 @@ please see the <a href="/privacy?lang=en">privacy policy</a>.</p>
 <p>For a few-second video of each feature, see the <a href="/howto?lang=en">how-to videos</a>.</p>
 <dl>
 <dt>Is it free? Do I need to register?</dt>
-<dd>Everything is free and no account is required. Note that ads may be shown to help cover the cost of running the servers.</dd>
+<dd>Everything is free and no account is required. To help with server costs, a small spot introduces the creator's own music.</dd>
 <dt>I want to revise a grid I already shared.</dt>
 <dd>Press “Open in TRACKMENTO” on the share page to load that layout into the editor. Make your changes, then share it again.</dd>
 <dt>A cover image doesn't show up.</dt>
@@ -118,7 +118,7 @@ and share the music they love. When sharing, please follow the terms of use and 
 <div class="catch">
 <p class="catch-main"><span class="ph">「あの頃を思い出す」音MADも、</span><span class="ph">いま心を突き動かすこの曲も。</span><br>
 <span class="ph">それでは一緒に、</span><span class="ph">並べてみましょう。</span></p>
-<p class="catch-sub"><span class="ph">トラックのメメント</span><span class="ph">「TRACKMENTO」が、</span><span class="ph">あなたのグリッドを、</span><span class="ph">あなただけのセーブポイントにします。</span></p>
+<p class="catch-sub"><span class="ph">トラックのメメント</span><span class="ph">「TRACKMENTO」が、</span><span class="ph">あなたのグリッドを</span><span class="ph">あなただけのセーブポイントにします。</span></p>
 </div>
 
 <p>TRACKMENTO（トラックメント）は、好きなトラックのサムネイル（ジャケット写真や動画のサムネイル）を格子状に並べて1枚の画像にするツールです。「私を構成する9曲」のような画像を、サブスクリプションへの加入有無に関わらず、さまざまな配信サイトのトラックを組み合わせて作成できます。アルバム単位だけでなく、<b>トラック単位</b>で自由に並べられるのが特徴です。完全無料で、会員登録も不要です。</p>
@@ -162,11 +162,11 @@ and share the music they love. When sharing, please follow the terms of use and 
 <p>操作の一つひとつを数秒の動画で見たいときは、<a href="/howto">使い方の動画</a>をどうぞ。</p>
 <dl>
 <dt>無料で使えますか？ 登録は必要ですか？</dt>
-<dd>すべて無料で、アカウント登録も不要です。なお、サーバーの運用費をまかなうために広告を表示する場合があります。</dd>
+<dd>すべて無料で、アカウント登録も不要です。なお、サーバー代のおねがいとして自分の音楽の紹介を表示しています。</dd>
 <dt>共有したグリッドを後から手直ししたいです。</dt>
 <dd>共有ページにある「TRACKMENTOで開く」を押すと、その配置が編集画面に読み込まれます。修正したうえで、再度共有してください。</dd>
 <dt>サムネイルが表示されません。</dt>
-<dd>配信元で画像が削除・非公開になっている可能性があります。その場合は、画像URLを指定するか、「端末から画像を選択」で画像を選んでください。</dd>
+<dd>配信元で画像が削除・非公開になっている可能性があります。その場合は画像URLを指定するか、「端末から画像を選択」で画像を選んでください。</dd>
 <dt>サムネイル（ジャケット写真など）の権利関係はどうなっていますか？</dt>
 <dd>アートワークやトラック名の著作権・知的財産権は、それぞれのアーティストや権利者に帰属します。TRACKMENTOは、利用者が好きな音楽を紹介・共有する用途のために、各配信プラットフォームがAPI等で提供している画像を表示しています。共有の際は、各サービスの利用規約やガイドラインに従ってご利用ください。</dd>
 </dl>
@@ -355,7 +355,7 @@ Japanese and English versions differ, the Japanese version prevails.</p>
 <h2>第1条（サービスの内容）</h2>
 <ol class="steps">
 <li>当サイトは、楽曲等のトラックのサムネイルを格子状に並べて1枚の画像を作成し、共有できるサービスです。</li>
-<li>当サイトのすべての機能は、原則として無料で、会員登録なしでご利用いただけます。</li>
+<li>当サイトのすべての機能は、原則として無料かつ会員登録なしでご利用いただけます。</li>
 </ol>
 
 <h2>第2条（利用者が入力・送信するコンテンツ）</h2>
@@ -453,8 +453,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 """
     return f"""
 <p>TRACKMENTOは <b>Tobokegao（とぼけがお）</b>が開発・運営しています。2014年よりゲームボーイを用いた作曲活動を行っているチップチューンアーティストで、自主レーベル「TBKgao」の主宰や、Nintendo Switch用ソフト『YARS RISING』への楽曲提供（「Nouveau Monde」）などを手がけています。</p>
-<p>ボカロのトラックや音MAD、同人音楽など、サブスクリプションサービスでは配信されていない作品も含めて「私を構成する曲」の画像を作りたい、という自分用のツール開発からスタートし、Webサービスとして一般公開しました。</p>
-<p>どんなテーマで並べても大丈夫です。作った本人が思いつかなかったような使い方を見かけるのが、いちばんの楽しみです。</p>
+<p>ボカロのトラックや音MAD、同人音楽など、サブスクで配信されていない作品も含めて「私を構成する曲」の画像を作りたくて、自分用に作り始めたツールです。それをWebサービスとして一般公開しました。</p>
+<p>どんなテーマで並べても大丈夫です。自分が思いつかなかったような使い方を見かけるのが、いちばんの楽しみです。</p>
 
 <h2>お問い合わせ</h2>
 <p>ご質問、不具合のご報告、ご要望、共有データの削除依頼などは、<a href="{CONTACT_FORM}" rel="noopener noreferrer" target="_blank">お問い合わせフォーム</a>よりお願いいたします。共有データに関するお問い合わせの際は、対象の共有URLを忘れずに添えてご連絡ください。<a href="{ja_url}" rel="noopener">公式サイト</a>に記載の連絡先からもご連絡いただけます。</p>
@@ -471,9 +471,11 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-19", "画面の案内やコラムの文を、読みやすく直しました（日本語の表示だけ）。使い方の「よくある質問」にある広告についての答えを、今の画面に合わせました。",
+     "Reworded some Japanese help text and articles to read more easily. Updated the FAQ answer about ads to match the current page."),
     ("2026-12-18", "「お題」に「音MAD10選」を足しました。選ぶと横1 × 縦10になり、書き出しの比率（縦長）や背景の色なども見本の見た目に合わせます。",
      "Added “My top 10 otomads” to “Theme”. Picking it sets the grid to 1 × 10 and also matches the example's look, such as the output ratio (portrait) and background color."),
-    ("2026-12-18", "ニコニコ動画のマイリストを貼ったとき、ニコニコから受け取れなかった動画（表示が制限されている動画など）があれば、その本数をお知らせするようにしました。その動画は、動画ごとのURLを貼ると、受け取れることがあります。",
+    ("2026-12-18", "ニコニコ動画のマイリストを貼ったとき、ニコニコから受け取れなかった動画（表示が制限されている動画など）があれば、その本数をお知らせするようにしました。その動画は、動画ごとのURLを貼れば受け取れることがあります。",
      "When you paste a Niconico mylist and some videos could not be received from Niconico (for example, videos with restricted viewing), the number of those videos is now shown. Pasting each video's URL may work for them."),
     ("2026-12-14", "otoDBにもVocaDBにも登録のないbilibiliの動画のURLを貼ったときは、「手入力」の欄を開き、「リンク先のURL」に動画のURLを入れておくようにしました。トラック名と画像を入れて「手入力で追加」を押すと、マスに入れられます。",
      "When you paste a bilibili video URL that is not listed on otoDB or VocaDB, the “By hand” section now opens with the video URL already in “Link URL”. Enter the track name and an image, then press “Add by hand” to place it in the grid."),
@@ -489,7 +491,7 @@ CHANGES: list[tuple[str, str, str]] = [
      "Rebuilt the look of windows and buttons after the classic Macintosh (Mac OS 8). The offset drop shadows and the black buttons are gone; depth now comes from light and dark lines along the edges, and the main button in each area is marked with a ring around it (buttons on shared pages too). On phones, “Output options” now stays docked at the bottom of the screen. Tap its bar to open the window and change settings while watching the grid. Some buttons also moved or were renamed: “Enlarge” is now right above the grid, “Delete layout” sits next to “Remove all tracks”, and “Refresh” is now called “Make preview”. The page background is now a white plaster-like pattern."),
     ("2026-11-16", "プライバシーポリシーの広告の項目を書き直しました。第三者の広告サービスは使っておらず、画面の広告欄は運営者自身の音楽の宣伝だけです。",
      "Rewrote the advertising section of the privacy policy. The site does not use third-party advertising services; the ad area only promotes the operator's own music."),
-    ("2026-11-08", "コラムや使い方など、文章のページのURLをXなどに貼ったときに、リンクのカード（題名と画像。コラムは説明つき）が出るようにしました。すでに貼ったことのあるURLは、Xの側に覚えられていて、しばらく出ないことがあります。",
+    ("2026-11-08", "コラムや使い方など、文章のページのURLをXなどに貼ったときに、リンクのカード（題名と画像。コラムは説明つき）が出るようにしました。すでに貼ったことのあるURLはXの側に覚えられていて、しばらく出ないことがあります。",
      "Links to the article and info pages (the guide, privacy policy and so on) now show a link card (title and image; articles also show a description) when pasted into X and similar services. A URL you have already pasted before may not show the card for a while, because X remembers it."),
     ("2026-11-08", "コラムに「共感とお金、そして音楽との距離感」を足しました。",
      "Added the article “Relatability, Money, and How Close I Keep Music” (in Japanese) to Articles."),
@@ -505,7 +507,7 @@ CHANGES: list[tuple[str, str, str]] = [
      "On a share page, tapping the cover of a Bandcamp track now opens Bandcamp's player for that track; press play in the player to listen. This works for Bandcamp tracks you add from now on. For tracks added earlier, paste the URL again."),
     ("2026-10-13", "共有ページで、Apple Musicにある曲のジャケットを押すと30秒ほど試聴できるようにしました。試聴音源はiTunesのもので、再生されるのは押した1曲だけです。",
      "On a share page, tapping the cover of a track that is on Apple Music now plays a preview of about 30 seconds. The previews come from iTunes, and only the track you tapped plays."),
-    ("2026-10-12", "「行の見出し」を付けて曲名を下に並べるとき、見出しごとのまとまりのあいだの空きを詰めました。また、まとまりの中の曲名は、1行に収まるかぎり途中で折り返さず、1曲ずつ続けて並びます。",
+    ("2026-10-12", "「行の見出し」を付けて曲名を下に並べるとき、見出しごとのまとまりのあいだの空きを詰めました。また、まとまりの中の曲名は1行に収まるかぎり途中で折り返さず、1曲ずつ続けて並びます。",
      "When “Row labels” are used and track names are placed below, the space between the groups has been tightened. Within a group, a track name is no longer broken in the middle as long as it fits on one line."),
     ("2026-10-11", "「みんなのグリッドを探す」に「ひとりだけが選んだ曲」を足しました。この30日間に載ったグリッドのうち、1人の並びにしか入っていない曲が20曲まで並びます。ほかに誰も選んでいないアーティストの曲が先に出て、押すとその曲の入ったグリッドを探せます。",
      "“Find shared grids” now has a “Picked by only one person” list: up to 20 tracks that appear in only one person's grid listed in the last 30 days, starting with artists no one else picked. Tap one to find the grid that contains it."),
@@ -635,11 +637,11 @@ CHANGES: list[tuple[str, str, str]] = [
      "Numbers in the exported image, on the share page and in “Copy track names” now count only cells with a track, starting from 1. The track list in the image no longer has rows that are just the number of an empty cell."),
     ("2026-09-25", "「トラックを探す」「トラックを共有」以外のボタン（「並びを保存」「色で並べ替え」「端末から画像を選択…」など）を小さくし、「トラックを全て外す」は線で区切って離しました。",
      "Buttons other than “Find a track” and “Share these tracks” (such as “Save layout”, “Sort by color” and “Choose an image from this device…”) are now smaller, and “Remove all tracks” sits apart below a divider."),
-    ("2026-09-25", "グリッドの下に小さな「元に戻す」「やり直す」のボタンを付けました。キーボードが無いスマホでも、30回まで戻したり、戻したものをやり直したりできます。",
+    ("2026-09-25", "グリッドの下に小さな「元に戻す」「やり直す」のボタンを付けました。キーボードが無いスマホでも30回まで戻したり、戻したものをやり直したりできます。",
      "Added small “Undo” and “Redo” buttons below the grid. Even on phones without a keyboard, you can go back up to 30 steps and redo what you undid."),
     ("2026-09-25", "「背景色」で、背景の決め方を「色を選ぶ」「ジャケットに近い色」「ジャケットと反対の色」「背景を透過」から選べるようにしました。ジャケットの色は並びを変えると取り直し、「ほかの候補」で別の色にできます。「背景を透過」では、共有の画像は白い地になり、「画像を保存」では背景が透明なPNGになります。",
      "Under “Background color” you can now choose how the background is set: “Choose a color”, “Match the covers”, “Contrast the covers” or “Transparent”. Cover colors are taken again when the grid changes, and “Another color” switches to a different one. With “Transparent”, the shared image gets a white background and “Save image” gives you a PNG with a transparent background."),
-    ("2026-09-25", "共有する画像で、曲の入っていないマスを灰色で塗らず、背景の色のままにしました。",
+    ("2026-09-25", "共有する画像で、曲の入っていないマスを灰色で塗らずに背景の色のままにしました。",
      "In shared images, empty cells are no longer filled with gray; they show the background color."),
     ("2026-09-24", "スマホで、グリッドや「トラックを探す」の画面の右に出るスクロールバーに、上下の三角のボタンを付けました。押すと少しずつ送り、押し続けると続けて送ります。「ナイト」など地の暗い配色では、パソコンのものも含めて三角を明るくして見やすくしました。",
      "On phones, the scroll bars beside the grid and in the “Find a track” sheet now have up and down arrow buttons. Tap to scroll a little; hold to keep scrolling. On dark palettes such as “Night”, the arrows (on computers too) are now light so they are easier to see."),
@@ -677,7 +679,7 @@ CHANGES: list[tuple[str, str, str]] = [
      "You can now add tracks all at once from a table of artist and track names (“From a list of track names” under Search, up to 20 rows at a time). You can also paste from a spreadsheet such as Excel. In the other direction, “Copy track names” copies the layout as text in the form “1. Artist - Track”."),
     ("2026-09-23", "キーボードでも並べ替えられるようになりました。Tabキーでグリッドに入り、矢印キーでマスを移ります。Returnキーかスペースキーでマスを選び、Option（Alt）＋矢印キーで隣のマスと入れ替えます。",
      "You can now rearrange with the keyboard. Press Tab to reach the grid and move between cells with the arrow keys. Return or Space selects a cell, and Option (Alt) + an arrow key swaps the track with the neighboring cell."),
-    ("2026-09-23", "共有ページの画像に、題名と先頭10トラックの曲名を代替テキストとして付けました。読み上げを使っているときや、画像が表示されないときも、何の並びか分かります。",
+    ("2026-09-23", "共有ページの画像に、題名と先頭10トラックの曲名を代替テキストとして付けました。読み上げを使っているときや画像が表示されないときも、何の並びか分かります。",
      "The image on a share page now has alt text with its title and the first 10 track names, so screen reader users, or anyone whose image fails to load, can tell what the grid contains."),
     ("2026-09-23", "トラックを外す・入れ替える・動かすなどの操作を、Ctrl+Z（Macは ⌘Z）で1つずつ戻せるようになりました（30回まで）。Ctrl+Shift+Zでやり直せます。スマホでは、操作のあとに出る「元に戻す」を押すと戻ります。",
      "You can now undo removing, swapping and moving tracks one step at a time with Ctrl+Z (⌘Z on a Mac), up to 30 steps. Ctrl+Shift+Z redoes. On a phone, press “Undo” in the message that appears after each change."),
@@ -849,7 +851,7 @@ CHANGES: list[tuple[str, str, str]] = [
      "Custom colors now have hue, saturation and brightness sliders for fine-tuning."),
     ("2026-09-11", "共有ページ上に、ページの有効期限（掲載終了予定日）を表示するようにしました。",
      "Share pages now show when they will expire."),
-    ("2026-09-09", "TRACKMENTOを一般公開しました。iTunes、MusicBrainz、Discogs、otoDBからの楽曲検索に加え、Bandcamp、SoundCloud、YouTube、ニコニコ動画、bilibili、SpotifyのURL貼り付けに対応。ジャケットが無い曲は手動で画像をアップロードして設定できます。",
+    ("2026-09-09", "TRACKMENTOを一般公開しました。iTunes、MusicBrainz、Discogs、otoDBからの楽曲検索に加え、Bandcamp、SoundCloud、YouTube、ニコニコ動画、bilibili、SpotifyのURL貼り付けに対応しました。ジャケットが無い曲は手動で画像をアップロードして設定できます。",
      "TRACKMENTO launched. Search iTunes, MusicBrainz, Discogs and otoDB, or paste URLs from Bandcamp, SoundCloud, YouTube, Niconico, bilibili and Spotify. For tracks without a cover, you can upload an image yourself."),
 ]
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",

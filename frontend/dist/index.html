@@ -117,7 +117,7 @@
     <button class="sub-title" type="button" aria-expanded="true">URLから</button>
     <form class="pane-body search-form" id="bandcamp-form" novalidate>
       <div class="field">
-        <label for="bc-url">Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple MusicのページURL（sm… などの動画IDも可）。<br>改行で区切ると、違うサイトのものも混ぜてまとめて取得できます。<br>プレイリストのURL（ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple Music）なら、収録トラックをまとめて取得できます（最大500トラック。マスに入りきらない分は候補に残ります）。</label>
+        <label for="bc-url">Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple MusicのページURLを貼れます（sm… などの動画IDでもかまいません）。<br>改行で区切ると、違うサイトのものも混ぜてまとめて取得できます。<br>プレイリストのURL（ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple Music）なら、収録トラックをまとめて取得できます（最大500トラック。マスに入りきらない分は候補に残ります）。</label>
         <textarea class="input" id="bc-url" name="url" rows="2" autocomplete="off" placeholder="https://xxx.bandcamp.com/track/…"></textarea>
       </div>
       <div class="search-actions">
@@ -130,7 +130,7 @@
     <button class="sub-title" type="button" aria-expanded="true">トラック名の一覧から</button>
     <form class="pane-body search-form" id="list-form" novalidate>
       <div class="field">
-        <p class="msg" id="list-help">1行に1トラック（一度に20行まで）。Excelなどの表や「トラック名をコピー」の一覧を貼ると、行と列に分けて入ります。<br>iTunesで1行ずつ探し、名前がぴったり合ったものは空きマスへ、合わなかったものはいちばん近いトラックを候補に置きます。</p>
+        <p class="msg" id="list-help">1行に1トラックずつ書きます（一度に20行まで）。Excelなどの表や「トラック名をコピー」の一覧を貼ると、行と列に分けて入ります。<br>iTunesで1行ずつ探し、名前がぴったり合ったものは空きマスへ、合わなかったものはいちばん近いトラックを候補に置きます。</p>
         <!-- 表計算のような2列の表。行は入れるにつれて増える（renderListRows） -->
         <div class="list-sheet" role="table" aria-describedby="list-help">
           <div class="list-row list-head" role="row"><span role="columnheader" aria-hidden="true"></span><span role="columnheader">アーティスト名</span><span role="columnheader">トラック名</span><span role="columnheader" aria-hidden="true"></span></div>
@@ -294,11 +294,11 @@
         <!-- 並びを書き換える操作（色で並べ替え・トラック名を短くする）と、ファイルの出し入れ（保存・読み込み）は行を分ける（2026-11-18）。
              同じ行に混ぜていたときは、「色で並べ替え」がファイルの操作の仲間に見えた -->
         <div class="minor">
-          <button class="btn btn-sm" type="button" id="color-sort" title="サムネイルの主な色で、赤 → 黄 → 緑 → 青 → 紫の順に並べ替える。白黒のサムネイルは最後に明るい順。あとから「元に戻す」で戻せる">色で並べ替え</button>
+          <button class="btn btn-sm" type="button" id="color-sort" title="サムネイルの主な色で、赤 → 黄 → 緑 → 青 → 紫の順に並べ替える。白黒のサムネイルは最後に明るい順で並べる。あとから「元に戻す」で戻せる">色で並べ替え</button>
           <button class="btn btn-sm" type="button" id="trim-all-btn" title="トラック名から【東方Vocal】や「- Topic」のような部分を外して、データそのものを短くする。あとから「元に戻す」で戻せる">トラック名を短くする</button>
         </div>
         <div class="minor">
-          <button class="btn btn-sm" type="button" id="json-export" title="並び（トラック・画像URL・出力設定）をファイルとして手元に保存。読み込むと同じ並びに戻せる">並びを保存</button>
+          <button class="btn btn-sm" type="button" id="json-export" title="並び（トラック・画像URL・出力設定）をファイルにして手元に保存する。読み込むと同じ並びに戻せる">並びを保存</button>
           <button class="btn btn-sm" type="button" id="json-import" title="「並びを保存」で書き出したファイルを読み込んで、同じ並びに戻す">並びを読み込み…</button>
         </div>
         <input type="file" id="json-file" accept="application/json,.json" hidden>
@@ -596,12 +596,12 @@
     <div class="sheet-head"><h2 id="src-modal-title">ソースについて</h2></div>
     <div class="modal-body note">
           <p><b>iTunes</b>: トラック名に検索した言葉を含み、アーティスト名に検索したアーティストを含むものだけを表示します（関係ないトラックやカバーを避けるため）。完全一致が先頭に並びます。</p>
-          <p><b>MusicBrainz</b>: 画像はCover Art Archiveに登録された盤だけ。1秒1回の制限があり少し遅いです。</p>
-          <p><b>otoDB</b>: 音MADデータベース（otodb.net）。作品名で探せて、作者はデータベースのタグから取ります。サムネイルはotoDB側に保存されているので、元動画が削除済みでも表示できます。</p>
-          <p><b>VocaDB</b>: ボーカロイド作品のデータベース（vocadb.net）。トラック名で探せて、アーティスト名は「ハチfeat. 初音ミク」のように作者と歌声合成ソフトがまとめて入ります。原曲が上に来るよう評価の高い順で引きます。サムネイルは元の動画のものです。</p>
+          <p><b>MusicBrainz</b>: 画像が出るのはCover Art Archiveに登録された盤だけです。1秒1回の制限があり少し遅いです。</p>
+          <p><b>otoDB</b>: 音MADのデータベース（otodb.net）です。作品名で探せて、作者はデータベースのタグから取ります。サムネイルはotoDB側に保存されているので、元動画が削除済みでも表示できます。</p>
+          <p><b>VocaDB</b>: ボーカロイド作品のデータベース（vocadb.net）です。トラック名で探せて、アーティスト名は「ハチfeat. 初音ミク」のように作者と歌声合成ソフトがまとめて入ります。原曲が上に来るよう評価の高い順で引きます。サムネイルは元の動画のものです。</p>
           <p><b>選び方</b>: ソースは1つずつ選んで探します。選んだソースは記憶され、次に開いたときもそのままです。</p>
-          <p><b>まとめて取る</b>: ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple MusicのURLを貼ると、中のトラックをまとめて取れます（最大500トラック）。取れたあとで「マスに入れる」か「候補に置いて選ぶ」かを選べます。マスに入れるときは、トラックの入っていない空きマスに、番号の若い順で入ります。入りきらない分（マスは最大256）は候補に残ります。<b>SoundCloudのセットとSpotifyのプレイリストはまとめて取れません</b>（それぞれのサービスの決まりに合わせて外しました。トラックごとのURLなら取れます）。URLは改行で区切ると、ちがうサイトのものを混ぜてまとめて取れます。</p>
-          <p><b>URLから</b>: Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDB（roxy）に登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。</p>
+          <p><b>まとめて取る</b>: ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple MusicのURLを貼ると、中のトラックをまとめて取れます（最大500トラック）。取れたあとで「マスに入れる」か「候補に置いて選ぶ」かを選べます。マスに入れるときは、トラックの入っていない空きマスに番号の若い順で入ります。入りきらない分（マスは最大256）は候補に残ります。<b>SoundCloudのセットとSpotifyのプレイリストはまとめて取れません</b>（それぞれのサービスの決まりに合わせて外しました。トラックごとのURLなら取れます）。URLは改行で区切ると、ちがうサイトのものを混ぜてまとめて取れます。</p>
+          <p><b>URLから</b>: Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDBに登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。</p>
           <p><b>トラック名の一覧から</b>: 表にアーティスト名とトラック名を1行ずつ入れると、iTunesで1行ずつ探します。名前がぴったり合ったものだけ空きマスに入り、ほかはいちばん近いトラックが候補に並びます。Excelなどの表や、「トラック名をコピー」で書き出した一覧も貼れます。</p>
           <p><b>保存されるもの</b>: 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（期限はありませんが、作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。</p>
     </div>
@@ -743,6 +743,6 @@
 <div class="balloon" id="balloon" role="tooltip" hidden><svg class="balloon-frame" id="balloon-frame" aria-hidden="true"><path class="shade"/><path class="face"/></svg><p id="balloon-text"></p><a id="balloon-video" href="/howto" target="_blank" rel="noopener" hidden>使い方の動画で見る</a></div>
 <div class="balloon-bar" id="balloon-bar" role="status" hidden><span id="balloon-bar-text"></span><button class="btn btn-sm" type="button" id="balloon-off">吹き出しを隠す</button></div>
 
-<script id="app-js" src="app/app.55c700af.js"></script>
+<script id="app-js" src="app/app.6cf08bf0.js"></script>
 </body>
 </html>

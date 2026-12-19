@@ -1780,7 +1780,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     <button class="sub-title" type="button" aria-expanded="true">URLから</button>
     <form class="pane-body search-form" id="bandcamp-form" novalidate>
       <div class="field">
-        <label for="bc-url">Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple MusicのページURL（sm… などの動画IDも可）。<br>改行で区切ると、違うサイトのものも混ぜてまとめて取得できます。<br>プレイリストのURL（ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple Music）なら、収録トラックをまとめて取得できます（最大500トラック。マスに入りきらない分は候補に残ります）。</label>
+        <label for="bc-url">Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple MusicのページURLを貼れます（sm… などの動画IDでもかまいません）。<br>改行で区切ると、違うサイトのものも混ぜてまとめて取得できます。<br>プレイリストのURL（ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple Music）なら、収録トラックをまとめて取得できます（最大500トラック。マスに入りきらない分は候補に残ります）。</label>
         <textarea class="input" id="bc-url" name="url" rows="2" autocomplete="off" placeholder="https://xxx.bandcamp.com/track/…"></textarea>
       </div>
       <div class="search-actions">
@@ -1793,7 +1793,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     <button class="sub-title" type="button" aria-expanded="true">トラック名の一覧から</button>
     <form class="pane-body search-form" id="list-form" novalidate>
       <div class="field">
-        <p class="msg" id="list-help">1行に1トラック（一度に20行まで）。Excelなどの表や「トラック名をコピー」の一覧を貼ると、行と列に分けて入ります。<br>iTunesで1行ずつ探し、名前がぴったり合ったものは空きマスへ、合わなかったものはいちばん近いトラックを候補に置きます。</p>
+        <p class="msg" id="list-help">1行に1トラックずつ書きます（一度に20行まで）。Excelなどの表や「トラック名をコピー」の一覧を貼ると、行と列に分けて入ります。<br>iTunesで1行ずつ探し、名前がぴったり合ったものは空きマスへ、合わなかったものはいちばん近いトラックを候補に置きます。</p>
         <!-- 表計算のような2列の表。行は入れるにつれて増える（renderListRows） -->
         <div class="list-sheet" role="table" aria-describedby="list-help">
           <div class="list-row list-head" role="row"><span role="columnheader" aria-hidden="true"></span><span role="columnheader">アーティスト名</span><span role="columnheader">トラック名</span><span role="columnheader" aria-hidden="true"></span></div>
@@ -1957,11 +1957,11 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         <!-- 並びを書き換える操作（色で並べ替え・トラック名を短くする）と、ファイルの出し入れ（保存・読み込み）は行を分ける（2026-11-18）。
              同じ行に混ぜていたときは、「色で並べ替え」がファイルの操作の仲間に見えた -->
         <div class="minor">
-          <button class="btn btn-sm" type="button" id="color-sort" title="サムネイルの主な色で、赤 → 黄 → 緑 → 青 → 紫の順に並べ替える。白黒のサムネイルは最後に明るい順。あとから「元に戻す」で戻せる">色で並べ替え</button>
+          <button class="btn btn-sm" type="button" id="color-sort" title="サムネイルの主な色で、赤 → 黄 → 緑 → 青 → 紫の順に並べ替える。白黒のサムネイルは最後に明るい順で並べる。あとから「元に戻す」で戻せる">色で並べ替え</button>
           <button class="btn btn-sm" type="button" id="trim-all-btn" title="トラック名から【東方Vocal】や「- Topic」のような部分を外して、データそのものを短くする。あとから「元に戻す」で戻せる">トラック名を短くする</button>
         </div>
         <div class="minor">
-          <button class="btn btn-sm" type="button" id="json-export" title="並び（トラック・画像URL・出力設定）をファイルとして手元に保存。読み込むと同じ並びに戻せる">並びを保存</button>
+          <button class="btn btn-sm" type="button" id="json-export" title="並び（トラック・画像URL・出力設定）をファイルにして手元に保存する。読み込むと同じ並びに戻せる">並びを保存</button>
           <button class="btn btn-sm" type="button" id="json-import" title="「並びを保存」で書き出したファイルを読み込んで、同じ並びに戻す">並びを読み込み…</button>
         </div>
         <input type="file" id="json-file" accept="application/json,.json" hidden>
@@ -2259,12 +2259,12 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     <div class="sheet-head"><h2 id="src-modal-title">ソースについて</h2></div>
     <div class="modal-body note">
           <p><b>iTunes</b>: トラック名に検索した言葉を含み、アーティスト名に検索したアーティストを含むものだけを表示します（関係ないトラックやカバーを避けるため）。完全一致が先頭に並びます。</p>
-          <p><b>MusicBrainz</b>: 画像はCover Art Archiveに登録された盤だけ。1秒1回の制限があり少し遅いです。</p>
-          <p><b>otoDB</b>: 音MADデータベース（otodb.net）。作品名で探せて、作者はデータベースのタグから取ります。サムネイルはotoDB側に保存されているので、元動画が削除済みでも表示できます。</p>
-          <p><b>VocaDB</b>: ボーカロイド作品のデータベース（vocadb.net）。トラック名で探せて、アーティスト名は「ハチfeat. 初音ミク」のように作者と歌声合成ソフトがまとめて入ります。原曲が上に来るよう評価の高い順で引きます。サムネイルは元の動画のものです。</p>
+          <p><b>MusicBrainz</b>: 画像が出るのはCover Art Archiveに登録された盤だけです。1秒1回の制限があり少し遅いです。</p>
+          <p><b>otoDB</b>: 音MADのデータベース（otodb.net）です。作品名で探せて、作者はデータベースのタグから取ります。サムネイルはotoDB側に保存されているので、元動画が削除済みでも表示できます。</p>
+          <p><b>VocaDB</b>: ボーカロイド作品のデータベース（vocadb.net）です。トラック名で探せて、アーティスト名は「ハチfeat. 初音ミク」のように作者と歌声合成ソフトがまとめて入ります。原曲が上に来るよう評価の高い順で引きます。サムネイルは元の動画のものです。</p>
           <p><b>選び方</b>: ソースは1つずつ選んで探します。選んだソースは記憶され、次に開いたときもそのままです。</p>
-          <p><b>まとめて取る</b>: ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple MusicのURLを貼ると、中のトラックをまとめて取れます（最大500トラック）。取れたあとで「マスに入れる」か「候補に置いて選ぶ」かを選べます。マスに入れるときは、トラックの入っていない空きマスに、番号の若い順で入ります。入りきらない分（マスは最大256）は候補に残ります。<b>SoundCloudのセットとSpotifyのプレイリストはまとめて取れません</b>（それぞれのサービスの決まりに合わせて外しました。トラックごとのURLなら取れます）。URLは改行で区切ると、ちがうサイトのものを混ぜてまとめて取れます。</p>
-          <p><b>URLから</b>: Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDB（roxy）に登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。</p>
+          <p><b>まとめて取る</b>: ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple MusicのURLを貼ると、中のトラックをまとめて取れます（最大500トラック）。取れたあとで「マスに入れる」か「候補に置いて選ぶ」かを選べます。マスに入れるときは、トラックの入っていない空きマスに番号の若い順で入ります。入りきらない分（マスは最大256）は候補に残ります。<b>SoundCloudのセットとSpotifyのプレイリストはまとめて取れません</b>（それぞれのサービスの決まりに合わせて外しました。トラックごとのURLなら取れます）。URLは改行で区切ると、ちがうサイトのものを混ぜてまとめて取れます。</p>
+          <p><b>URLから</b>: Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDBに登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。</p>
           <p><b>トラック名の一覧から</b>: 表にアーティスト名とトラック名を1行ずつ入れると、iTunesで1行ずつ探します。名前がぴったり合ったものだけ空きマスに入り、ほかはいちばん近いトラックが候補に並びます。Excelなどの表や、「トラック名をコピー」で書き出した一覧も貼れます。</p>
           <p><b>保存されるもの</b>: 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（期限はありませんが、作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。</p>
     </div>
@@ -2562,12 +2562,12 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "ソース": "Sources",
         "検索する": "Search",
         "URLから": "From a URL",
-        "Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple MusicのページURL（sm… などの動画IDも可）。": "A page URL from Bandcamp, SoundCloud, YouTube, Niconico, bilibili, Spotify or Apple Music (a bare video ID such as sm… also works).",
+        "Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple MusicのページURLを貼れます（sm… などの動画IDでもかまいません）。": "A page URL from Bandcamp, SoundCloud, YouTube, Niconico, bilibili, Spotify or Apple Music (a bare video ID such as sm… also works).",
         "改行で区切ると、違うサイトのものも混ぜてまとめて取得できます。": "Put one per line to pull from several sites at once.",
         "プレイリストのURL（ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple Music）なら、収録トラックをまとめて取得できます（最大500トラック。マスに入りきらない分は候補に残ります）。": "A playlist URL — a Niconico mylist, a YouTube playlist, a Bandcamp album or playlist, or Apple Music — pulls in every track at once (up to 500; anything that does not fit in the grid stays in the results).",
         "URLから取得": "Fetch from URL",
         "トラック名の一覧から": "From a list of track names",
-        "1行に1トラック（一度に20行まで）。Excelなどの表や「トラック名をコピー」の一覧を貼ると、行と列に分けて入ります。": "One track per row (up to 20 rows at a time). Pasting from a spreadsheet such as Excel, or a list made with \"Copy track names\", splits it into rows and columns.",
+        "1行に1トラックずつ書きます（一度に20行まで）。Excelなどの表や「トラック名をコピー」の一覧を貼ると、行と列に分けて入ります。": "One track per row (up to 20 rows at a time). Pasting from a spreadsheet such as Excel, or a list made with \"Copy track names\", splits it into rows and columns.",
         "表を空にする": "Clear the table",
         "＋ 行を足す": "+ Add a row",
         "{}行目を消す": "Delete row {0}",
@@ -2700,7 +2700,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "横並び": "Beside the grid",
         "重ね表示": "Over the cells",
         "非表示": "Hidden",
-        "この並びだとマスが小さく、重ねたトラック名が読めない大きさになるので、トラック名は出しません。マスを減らすか、横に並べてください。": "The cells are too small in this layout for readable titles on top, so no titles will be drawn. Use fewer cells or put the list beside the grid.",
+        "この並びだとマスが小さく、重ねたトラック名が読めない大きさになるのでトラック名は出しません。マスを減らすか、横に並べてください。": "The cells are too small in this layout for readable titles on top, so no titles will be drawn. Use fewer cells or put the list beside the grid.",
         "番号バッジ": "Number badges",
         "トラック名の省略表示": "Trim needless title text",
         "アーティスト名の候補": "Artist name suggestions",
@@ -2749,16 +2749,16 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "ソースについて": "About the sources",
         "ソースについて…": "About the sources…",
         ": トラック名に検索した言葉を含み、アーティスト名に検索したアーティストを含むものだけを表示します（関係ないトラックやカバーを避けるため）。完全一致が先頭に並びます。": ": only shows tracks whose title contains your query and whose artist contains the artist you typed, to keep unrelated songs and covers out. Exact matches come first.",
-        ": 画像はCover Art Archiveに登録された盤だけ。1秒1回の制限があり少し遅いです。": ": covers come only from releases registered with the Cover Art Archive. It allows one request per second, so it is a little slow.",
-        ": 音MADデータベース（otodb.net）。作品名で探せて、作者はデータベースのタグから取ります。サムネイルはotoDB側に保存されているので、元動画が削除済みでも表示できます。": ": the otoMAD database (otodb.net). Search by work title; the creator comes from the database tags. Thumbnails live on otoDB, so they still show even when the original video is gone.",
-        ": ボーカロイド作品のデータベース（vocadb.net）。トラック名で探せて、アーティスト名は「ハチfeat. 初音ミク」のように作者と歌声合成ソフトがまとめて入ります。原曲が上に来るよう評価の高い順で引きます。サムネイルは元の動画のものです。": ": the Vocaloid song database (vocadb.net). Search by title; the artist comes back as \"Hachi feat. Hatsune Miku\", the producer and the voice together. Results are ordered by rating so the original comes first. Thumbnails come from the original video.",
+        ": 画像が出るのはCover Art Archiveに登録された盤だけです。1秒1回の制限があり少し遅いです。": ": covers come only from releases registered with the Cover Art Archive. It allows one request per second, so it is a little slow.",
+        ": 音MADのデータベース（otodb.net）です。作品名で探せて、作者はデータベースのタグから取ります。サムネイルはotoDB側に保存されているので、元動画が削除済みでも表示できます。": ": the otoMAD database (otodb.net). Search by work title; the creator comes from the database tags. Thumbnails live on otoDB, so they still show even when the original video is gone.",
+        ": ボーカロイド作品のデータベース（vocadb.net）です。トラック名で探せて、アーティスト名は「ハチfeat. 初音ミク」のように作者と歌声合成ソフトがまとめて入ります。原曲が上に来るよう評価の高い順で引きます。サムネイルは元の動画のものです。": ": the Vocaloid song database (vocadb.net). Search by title; the artist comes back as \"Hachi feat. Hatsune Miku\", the producer and the voice together. Results are ordered by rating so the original comes first. Thumbnails come from the original video.",
         "選び方": "Choosing a source",
         ": ソースは1つずつ選んで探します。選んだソースは記憶され、次に開いたときもそのままです。": ": you search one source at a time. The source you pick is remembered for next time.",
         "まとめて取る": "Fetching a whole list",
-        ": ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple MusicのURLを貼ると、中のトラックをまとめて取れます（最大500トラック）。取れたあとで「マスに入れる」か「候補に置いて選ぶ」かを選べます。マスに入れるときは、トラックの入っていない空きマスに、番号の若い順で入ります。入りきらない分（マスは最大256）は候補に残ります。": ": paste a Niconico mylist, a YouTube playlist, a Bandcamp album or playlist, or an Apple Music URL, and every track inside comes in at once (up to 500). Then choose \"Fill the grid\" or \"Put in results and pick\". Filling skips cells that already hold a track and works through the empty ones in order, lowest number first. Anything that will not fit in the grid (256 cells) stays in the results, so you can pick from there.",
+        ": ニコニコ動画のマイリスト・YouTubeの再生リスト・Bandcampのアルバムとプレイリスト・Apple MusicのURLを貼ると、中のトラックをまとめて取れます（最大500トラック）。取れたあとで「マスに入れる」か「候補に置いて選ぶ」かを選べます。マスに入れるときは、トラックの入っていない空きマスに番号の若い順で入ります。入りきらない分（マスは最大256）は候補に残ります。": ": paste a Niconico mylist, a YouTube playlist, a Bandcamp album or playlist, or an Apple Music URL, and every track inside comes in at once (up to 500). Then choose \"Fill the grid\" or \"Put in results and pick\". Filling skips cells that already hold a track and works through the empty ones in order, lowest number first. Anything that will not fit in the grid (256 cells) stays in the results, so you can pick from there.",
         "SoundCloudのセットとSpotifyのプレイリストはまとめて取れません": "SoundCloud sets and Spotify playlists can't be pulled in at once",
         "（それぞれのサービスの決まりに合わせて外しました。トラックごとのURLなら取れます）。URLは改行で区切ると、ちがうサイトのものを混ぜてまとめて取れます。": " — we took that out to follow their rules, though a URL for one track still works. Put URLs on separate lines to mix several sites in one go.",
-        ": Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDB（roxy）に登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。": ": paste a URL from Bandcamp (track), SoundCloud (track), Spotify (track or album), Apple Music (track), YouTube (video) or Niconico and it picks up the cover or thumbnail along with the title and the artist (or uploader). Spotify gives only the title and the cover, so the artist name is filled in from an iTunes track with the same title (add it yourself if none is found). Video thumbnails are 16:9, so a square cell shows the middle of them. If a video is deleted or private, it falls back to otoDB (roxy) when the work is registered there. A bilibili video works only if it is listed on otoDB (otomad and the like) or VocaDB (Vocaloid and the like); we never contact bilibili itself. A bare ID such as sm12345 or BV… works too.",
+        ": Bandcamp（トラック）、SoundCloud（トラック）、Spotify（トラック／アルバム）、Apple Music（トラック）、YouTube（動画）、ニコニコ動画のURLを貼ると、サムネイルとトラック名・アーティスト（投稿者）を取ります。Spotifyはトラック名とサムネイルしか取れないので、アーティスト名はiTunesで同じトラック名のものから補います（見つからないときは手で入れてください）。動画のサムネイルは16:9なので、正方形のマスでは中央が切り出されます。削除済み・非公開で取れなかった動画はotoDBに登録があればそこから取ります。bilibiliの動画は、otoDB（音MADなど）かVocaDB（ボカロなど）に登録があるものだけ取れます（bilibiliには問い合わせません）。sm12345やBV… のようなIDだけを貼ってもかまいません。": ": paste a URL from Bandcamp (track), SoundCloud (track), Spotify (track or album), Apple Music (track), YouTube (video) or Niconico and it picks up the cover or thumbnail along with the title and the artist (or uploader). Spotify gives only the title and the cover, so the artist name is filled in from an iTunes track with the same title (add it yourself if none is found). Video thumbnails are 16:9, so a square cell shows the middle of them. If a video is deleted or private, it falls back to otoDB (roxy) when the work is registered there. A bilibili video works only if it is listed on otoDB (otomad and the like) or VocaDB (Vocaloid and the like); we never contact bilibili itself. A bare ID such as sm12345 or BV… works too.",
         "保存されるもの": "What gets stored",
         ": 検索語と取得したサムネイル画像はサーバーに一時的に保存されます（誰が検索したかは記録しません）。「端末から画像を選択」で送った画像は、撮影日時・位置情報などを取り除いてから保存し、「トラックを共有」で作った画像とトラックリストは、URLを知っている人なら誰でも見られます（期限はありませんが、作成から__RETENTION__日を過ぎると、保存容量が足りないときに古いものから消すことがあります）。並びの保存にはブラウザごとのランダムなIDを使い、それを共有する並びのデータに載せることはありません。": ": search terms and fetched thumbnails are cached on the server for a while, but never who searched for them. Images you send with \"Choose an image from this device\" are stripped of metadata such as capture time and location before they are stored. The picture and track list made by \"Share these tracks\" can be seen by anyone who has the URL. They have no expiry date, but after __RETENTION__ days the oldest may be deleted if storage runs short. Saved layouts are keyed by a random per-browser ID, which is never included in the layout data you share.",
         "01番に入れるトラックを探す": "Find a track for cell 01",
@@ -2798,7 +2798,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "例: 30 Track Challenge": "e.g. 30 Track Challenge",
         "サムネイルの並び": "Thumbnail grid",
         "画像を作り、今の並びと一緒に共有URLにする": "Render an image and put it, with the current layout, behind a share URL",
-        "並び（トラック・画像URL・出力設定）をファイルとして手元に保存。読み込むと同じ並びに戻せる": "Save the layout (tracks, image URLs and output settings) to a JSON file on this device. Load it to get the same layout back",
+        "並び（トラック・画像URL・出力設定）をファイルにして手元に保存する。読み込むと同じ並びに戻せる": "Save the layout (tracks, image URLs and output settings) to a JSON file on this device. Load it to get the same layout back",
         "「並びを保存」で書き出したファイルを読み込んで、同じ並びに戻す": "Load a JSON file written by \"Save layout\" to restore that layout",
                 "出力オプションを折りたたむ": "Collapse output options",
         "横のマス数": "Columns",
@@ -2865,7 +2865,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     "地と文字の差が小さいので、この組の地は画面には使いません。": "This set's paper is too close to its text, so the page keeps its own background.",
         "iTunes: サーバー経由は制限中（ブラウザから直接検索）": "iTunes: the server is rate-limited, searching from your browser instead",
         "接続OK": "Connected",
-        "サーバーに接続できません（検索はiTunes / MusicBrainzのみ。保存・共有は不可）": "Cannot reach the server (search is limited to iTunes and MusicBrainz; saving and sharing are unavailable)",
+        "サーバーに接続できません（検索はiTunes / MusicBrainzだけ使えます。保存と共有はできません）": "Cannot reach the server (search is limited to iTunes and MusicBrainz; saving and sharing are unavailable)",
         "サーバーに接続できません": "Cannot reach the server",
         "このソースは今は使えません。": "This source is not available right now.",
         "トラック名かアーティスト名のどちらかは必要です。": "Enter a track name or an artist name.",
@@ -2877,7 +2877,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     "見つかりませんでした。表記を変えるか、別のソースを試してください。": "Nothing found. Try a different spelling, or another source.",
         "「マスに入れる」で、番号の若い空きマスから順に全て入ります。": "\"Fill the grid\" puts every one of them into the empty cells, lowest number first.",
         "やめました。": "Canceled.",
-        "https:// から始まるページのURL（Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple Music）か、動画ID（sm… / BV… / YouTubeの11文字）を貼ってください。複数入れるときは1行に1つ。": "Paste a page URL starting with https:// (Bandcamp, SoundCloud, YouTube, Niconico, bilibili, Spotify or Apple Music), or a video ID (sm…, BV… or the 11-character YouTube one). Put one per line for several.",
+        "https:// から始まるページのURL（Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple Music）か、動画ID（sm… / BV… / YouTubeの11文字）を貼ってください。複数入れるときは1行に1つずつ入れてください。": "Paste a page URL starting with https:// (Bandcamp, SoundCloud, YouTube, Niconico, bilibili, Spotify or Apple Music), or a video ID (sm…, BV… or the 11-character YouTube one). Put one per line for several.",
         "画像はhttps:// から始まるURLを入れるか、「端末から画像を選択」で選んでください。": "Enter an image URL starting with https://, or pick one with “Choose an image from this device”.",
         "トラック名を入れてください。": "Enter a track name.",
         "<strong>該当なし</strong><span>トラック名を短くする、アーティスト名だけで検索する、などを試してください。</span>": "<strong>No matches</strong><span>Try a shorter title, or search by artist alone.</span>",
@@ -2956,7 +2956,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "{}番に入れるトラックを探す": "Find a track for cell {0}",
         "{}番の「{}」を外しました。": "Removed \"{1}\" from cell {0}.",
         "{}番と{}番を入れ替えました。": "Swapped cells {0} and {1}.",
-        "{}番を選択中。別のマスを押すと入れ替わります（空きマスなら移動）。もう一度押すと解除します。": "Cell {0} is selected. Tap another cell to swap, or an empty one to move. Tap again to deselect.",
+        "{}番を選んでいます。別のマスを押すと入れ替わります（空きマスなら移ります）。もう一度押すと解除します。": "Cell {0} is selected. Tap another cell to swap, or an empty one to move. Tap again to deselect.",
         "{}番を{}番に移しました。": "Moved cell {0} to cell {1}.",
         "アルバム: {}": "Album: {0}",
         "マスは合計{}個までです（{} × {}にしました）。": "The grid holds at most {0} cells, so this is now {1} × {2}.",
@@ -2981,7 +2981,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         "新しい並び": "New layout",
         "共有された文字にURLが見つかりませんでした。": "No URL was found in what was shared.",
         "色で並べ替え": "Sort by color",
-        "サムネイルの主な色で、赤 → 黄 → 緑 → 青 → 紫の順に並べ替える。白黒のサムネイルは最後に明るい順。あとから「元に戻す」で戻せる": "Sort by the main color of each thumbnail: red → yellow → green → blue → purple. Black-and-white thumbnails go last, lightest first. You can undo it.",
+        "サムネイルの主な色で、赤 → 黄 → 緑 → 青 → 紫の順に並べ替える。白黒のサムネイルは最後に明るい順で並べる。あとから「元に戻す」で戻せる": "Sort by the main color of each thumbnail: red → yellow → green → blue → purple. Black-and-white thumbnails go last, lightest first. You can undo it.",
         "2トラック以上入れてから押してください。": "Add at least 2 tracks first.",
         "サムネイルの色を調べています…（{}/{}）": "Checking thumbnail colors… ({0}/{1})",
         "調べている間に並びが変わったので、並べ替えをやめました。もう一度押してください。": "The grid changed while checking, so sorting was stopped. Press again.",
@@ -3709,7 +3709,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     if (!lastHealth) return;
     els.status.textContent = lastHealth.ok
       ? (isPublic ? (lastHealth.blocked ? tr("iTunes: サーバー経由は制限中（ブラウザから直接検索）") : "") : tr("接続OK"))
-      : (isPublic ? tr("サーバーに接続できません（検索はiTunes / MusicBrainzのみ。保存・共有は不可）") : tr("サーバーに接続できません"));
+      : (isPublic ? tr("サーバーに接続できません（検索はiTunes / MusicBrainzだけ使えます。保存と共有はできません）") : tr("サーバーに接続できません"));
     // 文面はEN表の「ソース: {}」のまま引き、差し込む位置に取得元のリンクを並べる
     const MARK = "\u0000", [pre, post = ""] = tr`ソース: ${MARK}`.split(MARK);
     els.footSources.replaceChildren(pre);
@@ -4476,7 +4476,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     const lines = els.bcUrl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     if (!lines.length || !lines.every(s => URL_LINE_RE.test(s))) {
       els.bcUrl.setAttribute("aria-invalid", "true");
-      say(els.bcMsg, tr("https:// から始まるページのURL（Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple Music）か、動画ID（sm… / BV… / YouTubeの11文字）を貼ってください。複数入れるときは1行に1つ。"), "error");
+      say(els.bcMsg, tr("https:// から始まるページのURL（Bandcamp / SoundCloud / YouTube / ニコニコ動画 / bilibili / Spotify / Apple Music）か、動画ID（sm… / BV… / YouTubeの11文字）を貼ってください。複数入れるときは1行に1つずつ入れてください。"), "error");
       els.bcUrl.focus({ preventScroll: true });
       return;
     }
@@ -5060,7 +5060,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
       }
       target = null;
       selected = i; renderGrid();
-      say(els.gridMsg, tr`${i + 1}番を選択中。別のマスを押すと入れ替わります（空きマスなら移動）。もう一度押すと解除します。`);
+      say(els.gridMsg, tr`${i + 1}番を選んでいます。別のマスを押すと入れ替わります（空きマスなら移ります）。もう一度押すと解除します。`);
       revealEditor();
       return;
     }
@@ -8266,7 +8266,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     const ovOk = overlayOk(overlayScale()), ovRadio = els.listSeg.querySelector('input[value="overlay"]');
     ovRadio.disabled = !ovOk && !state.overlay;
     els.listMsg.hidden = ovOk || !state.overlay;
-    if (!els.listMsg.hidden) els.listMsg.textContent = tr("この並びだとマスが小さく、重ねたトラック名が読めない大きさになるので、トラック名は出しません。マスを減らすか、横に並べてください。");
+    if (!els.listMsg.hidden) els.listMsg.textContent = tr("この並びだとマスが小さく、重ねたトラック名が読めない大きさになるのでトラック名は出しません。マスを減らすか、横に並べてください。");
   }
   /* グリッドのプレビューを出力と同じ比率にする: 余白・マスの間隔を幅に合わせて縮尺し、背景色も反映 */
   const ZOOM_MIN_CELL = 48;

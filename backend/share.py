@@ -301,7 +301,7 @@ CONTACT_FORM = "https://forms.gle/2ktpQAXMjJrkFJFz8"
 TEXT = {
     "ja": {
         "expired_title": "この共有は見つかりません",
-        "expired_og": "この共有は期限切れです。TRACKMENTOで作り直せます",
+        "expired_og": "この共有は見つかりません。TRACKMENTOで作り直せます",
         "expired_note": "この共有URLは、期限切れか、保存容量を空けるために消されたか、共有した人が消したものです。"
                         "画像や並びのファイル（「並びを保存」で書き出すJSON）が手元に無い場合は、お手数ですがTRACKMENTOで作り直してください。",
         "make_btn": "TRACKMENTOで作る",
@@ -386,7 +386,7 @@ TEXT = {
     },
     "en": {
         "expired_title": "This share is gone",
-        "expired_og": "This share has expired. Make a new one with TRACKMENTO",
+        "expired_og": "This share is gone. Make a new one with TRACKMENTO",
         "expired_note": "This share URL has expired, was removed to free up storage, or was deleted by the person who shared it. "
                         "If you do not have the image or the layout file (the JSON that \u201cSave layout\u201d writes) to hand, you will need to build it again in TRACKMENTO.",
         "make_btn": "Make one with TRACKMENTO",
