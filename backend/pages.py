@@ -471,6 +471,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-19", "トップページのURLをXなどに貼ったときに出るリンクのカードの文を、トップのキャッチコピー「あの頃の音MADも、いま聴いてるこの曲も。」に替えました。",
+     "The link card shown when you paste the top page URL on X and elsewhere now uses the site's catchphrase."),
     ("2026-12-19", "画面の案内やコラムの文を、読みやすく直しました（日本語の表示だけ）。使い方の「よくある質問」にある広告についての答えを、今の画面に合わせました。",
      "Reworded some Japanese help text and articles to read more easily. Updated the FAQ answer about ads to match the current page."),
     ("2026-12-18", "「お題」に「音MAD10選」を足しました。選ぶと横1 × 縦10になり、書き出しの比率（縦長）や背景の色なども見本の見た目に合わせます。",
