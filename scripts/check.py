@@ -13,6 +13,7 @@ CIは `.github/workflows/check.yml`。
   - frontend/index.htmlを変えたのに、殻（frontend/dist/index.html）を組み直していない
   - 画面の固定文字が、分割フォントの先頭断片に入っていない（build_fonts.pyの回し忘れ）
   - check_i18n.py / check_trim.py / check_consistency.pyが落ちる
+  - ロゴのSVGが元の絵（scripts/logo/logo_color.png）と違う（build_logo_svg.py --check）
   - --r2: 殻が指すCSS / JS、fonts.<hash>.cssが指す断片がR2に無い（上げ忘れ → 本番で404）
 
 知らせるだけのもの: compare_render.pyとcompare_trim.py。手元にサーバーを立てる必要があるので、ここでは回さない。
@@ -52,8 +53,8 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout
 
 
-def run(script: str, label: str) -> None:
-    r = subprocess.run([PY, str(ROOT / "scripts" / script)], cwd=ROOT, capture_output=True, text=True,
+def run(script: str, label: str, *args: str) -> None:
+    r = subprocess.run([PY, str(ROOT / "scripts" / script), *args], cwd=ROOT, capture_output=True, text=True,
                        encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"})
     if r.returncode == 0:
         print(f"  OK  {label}")
@@ -217,6 +218,9 @@ def main() -> int:
             check_fonts()
         if touched(INDEX):
             run("check_i18n.py", "英語の対訳表")
+        # ロゴのSVGは元の絵から作って index.html と backend/logo_svg.py に埋めてある（2026-12-20）
+        if touched(INDEX, "backend/logo_svg.py", "scripts/logo/", "scripts/build_logo_svg.py"):
+            run("build_logo_svg.py", "ロゴのドット絵", "--check")
         if touched("backend/names.py", "scripts/check_trim.py") or TRIM_NAMES.search(diff):
             run("check_trim.py", "曲名の刈り込み")
             if files is not None:

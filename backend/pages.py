@@ -27,7 +27,7 @@ TITLES = {
 }
 NAV = {"ja": ("画面へ戻る", "使い方", "使い方の動画", "コラム", "プライバシーポリシー", "利用規約", "運営者", "更新情報"),
        "en": ("Back to the app", "How to use", "How-to videos", "Articles", "Privacy policy", "Terms", "About", "Updates")}
-UPDATED = {"ja": "最終更新: 2026年12月19日", "en": "Last updated: December 19, 2026"}
+UPDATED = {"ja": "最終更新: 2026年12月20日", "en": "Last updated: December 20, 2026"}
 OFFICIAL = "https://tobokegao.github.io/ja/about/", "https://tobokegao.github.io/about/"
 CONTACT_FORM = "https://forms.gle/2ktpQAXMjJrkFJFz8"   # お問い合わせフォーム（Googleフォーム。2026-09-19）
 
@@ -447,6 +447,9 @@ You can also reach us through the contact details on the <a href="{en_url}" rel=
 music on <a href="https://tbkgao.bandcamp.com/album/okane-ga-tarinai-toki-no-uta?from=trackmento" rel="noopener noreferrer">Bandcamp</a>
 would be a great encouragement.</p>
 
+<h2>Logo</h2>
+<p>The TRACKMENTO logo was drawn by mghc (<a href="https://x.com/mghc0" rel="noopener noreferrer">@mghc0 on X</a>).</p>
+
 <h2>Data sources and attribution</h2>
 <p>Track information shown in this service is obtained from the iTunes Search API, MusicBrainz, Cover Art Archive, VocaDB (CC BY 3.0),
 otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated with these services or their operators.</p>
@@ -462,6 +465,9 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 <h2>開発・運営のサポートについて</h2>
 <p>TRACKMENTOはどなたでも無料でご利用いただけます。サーバー代や開発の継続をご支援いただける方は、<a href="https://tbkgao.bandcamp.com/album/okane-ga-tarinai-toki-no-uta?from=trackmento" rel="noopener noreferrer">Bandcamp</a>にてトラックをご購入・ご試聴いただけますと大きな励みになります。</p>
 
+<h2>ロゴ</h2>
+<p>TRACKMENTOのロゴは、mghcさん（<a href="https://x.com/mghc0" rel="noopener noreferrer">X：@mghc0</a>）に描いていただきました。</p>
+
 <h2>データの出典・権利表記</h2>
 <p>本サービスで表示されるトラック情報は、iTunes Search API、MusicBrainz、Cover Art Archive、VocaDB（CC BY 3.0）、otoDB、ならびに入力されたリンク先の各配信サイトから取得しています。TRACKMENTOは、これらのサービスおよび運営元と提携関係にあるものではありません。</p>
 """
@@ -471,6 +477,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-20", "ロゴを、mghcさんに描いていただいたドット絵に変えました。編集画面のロゴは、選んだ配色パレットに合わせて色が変わります。画面のいちばん下と運営者ページに、お名前を載せています。",
+     "The logo is now pixel art drawn by mghc. On the editing screen it takes on the colors of the palette you pick. mghc is credited at the bottom of the screen and on the About page."),
     ("2026-12-19", "コラムの題と紹介文を、中身が分かりやすい言い方に直しました。運営者ページの紹介とサーバー代のおねがいの欄も、本人の言葉に寄せました。",
      "Retitled the articles and rewrote their summaries to say more plainly what each covers. The About page and the server-cost note now read in the creator's own voice."),
     ("2026-12-19", "共有ページのURLをXなどに貼ったときに出るカードの文を、「（題名）をTRACKMENTOで並べました！」の形に変えました。",
@@ -1079,7 +1087,7 @@ details.clip summary {{ cursor: pointer; font-weight: 700; }}
 dl.articles dt {{ font-size: 1rem; }}
 </style></head>
 <body>
-<header><a class="mark" href="{app_url}/" style="color:inherit;text-decoration:none">TRACKMENTO</a></header>
+<header><a class="mark" href="{app_url}/" aria-label="TRACKMENTO">{share.LOGO_SVG}</a></header>
 <main>
   <h1>{html.escape(title)}</h1>
   {body}

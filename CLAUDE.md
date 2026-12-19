@@ -213,6 +213,7 @@ Webツールとは逆を行く。**素っ気なさと厚みの同居**が持ち�
 - 行の見出しの列と行の間隔: `_label_col` / `_label_lines` / `_row_gap` / `LABEL_COL_PX` / `ROW_GAP_FRAC` ↔ `labelCol` / `labelLines` / `rowGap` / 同名の定数（`gw` に列を、縦の送りに間隔を足す）。曲名リストの見出しは `_songs` / `_nums` / `cell_nums` / `_Head` / `LIST_HEAD_SCALE` ↔ `listCells` / `listNums` / `cellNums` / `LIST_HEAD_SCALE`（番号は見出しごとに01から。共有ページの一覧も `cell_nums`）。まとまりごとの組み方は `_groups` / `_group_layout` / `_draw_groups` / `GRP_*` ↔ `groupsOf` / `groupLayout` / `GRP_*`。見出しがあるときのタイトルの下限 `TITLE_OVER_LABEL` も両方。字数の上限は `grids.py` の `MAX_ROW_LABEL` ↔ frontendの `MAX_ROW_LABEL`
 - お問い合わせのフォームのURL: `backend/pages.py` の `CONTACT_FORM` ↔ frontendの `CONTACT_FORM`（`docs/ops.md`）
 - 押しボタンの枠のドット絵: frontendの `FRAME_DOTS` / `paintFrames` ↔ `backend/share.py` の `_FRAME_DOTS` / `_frame_url`（共有ページ。`docs/ui.md` の「面取り」）
+- ロゴのドット絵: `index.html` の `#home-link` ↔ `backend/logo_svg.py`（どちらも `scripts/build_logo_svg.py` が書く。手で直さない。`docs/ui.md` の「ロゴはドット絵」）
 
 ## 覚え書き（核）
 

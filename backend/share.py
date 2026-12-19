@@ -26,6 +26,7 @@ from PIL import Image
 from backend import names, render, shareindex, storage
 from backend.config import OG_IMAGE, public_mode, share_no_expiry, share_retention_days
 from backend.grids import GridDoc
+from backend.logo_svg import LOGO_CSS, LOGO_SVG
 from backend.models import BANDCAMP_RE
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -533,35 +534,23 @@ def _page_css(base: str) -> str:
     # フォントはこのサーバー（共有ページを配っているのと同じオリジン）から相対パスで読む。base（LAN IPや公開URL）と
     # ページのオリジンが違うとフォントはCORSで読めず、ワードマークが代替フォントになる
     silk = _silkscreen_url()
-    logo = logo_font_url()
     return f"""
 /* 日本語フォントは読まない（IBM Plex Sans JP 1.1MB＋DotGothic16 0.5MBが1閲覧ごとに転送されていた。共有ページはXからの
    閲覧が多く、帯域の主因になっていた）。ワードマークと番号のSilkscreen（9KB）だけ読み、本文は端末のフォント */
 @font-face {{ font-family: "Silkscreen"; font-weight: 700; font-display: swap; src: url("{silk}") format("woff2"), url("/fonts/Silkscreen-Bold.ttf") format("truetype"); }}
-@font-face {{ font-family: "TrackmentoMark"; font-weight: 700; font-display: swap; src: url("{logo}") format("woff2"), url("/fonts/TrackmentoMark-Bold.ttf") format("truetype"); }}
 * {{ box-sizing: border-box; border-radius: 0; }}
 html {{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }}
 /* 日本語の組みは本体（frontend/index.htmlのbody）と同じ。kiso.cssから借りた（2026-09-28） */
 body {{ margin: 0; background: #f6f5f3; color: #12171b; font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif; line-height: 1.55;
   text-spacing-trim: trim-start; text-autospace: normal; line-break: strict; }}
 button, input, select, textarea {{ text-autospace: no-autospace; }}
-header {{ display: flex; align-items: baseline; gap: 8px; padding: 10px 16px; border-bottom: 2px solid #12171b; }}
-/* ワードマークは本体（frontend/index.htmlの .wordmark .mark）と同じ規則: Silkscreen 25px、行送り16px（大文字のインク高）、
-   インクの3px下にリソ6色の太線（5px）、線の頭に離して5px角の四角。色も本体のoklchトークンと同値。
-   押すと編集画面（トップ）へ戻る。リンクだが色と下線は付けない（ロゴの見た目を変えない） */
-.mark {{ font-family: "TrackmentoMark", "Silkscreen", "JF Dot MPlus12", monospace; font-weight: 700; font-size: 1.5625rem; letter-spacing: .04em; white-space: nowrap;
-  color: inherit; text-decoration: none;
-  display: inline-block; line-height: 16px; margin-top: -2px; padding-bottom: 10px;
-  margin-left: -10px; padding-left: 10px; margin-right: -3px; padding-right: 3px;
-  background:
-    linear-gradient(oklch(80% 0.150 88), oklch(80% 0.150 88)) left bottom / 5px 5px no-repeat,
-    linear-gradient(to right,
-    oklch(80% 0.150 88)  0 calc(100% / 6),
-    oklch(60% 0.140 235) 0 calc(200% / 6),
-    oklch(62% 0.200 32)  0 50%,
-    oklch(74% 0.100 295) 0 calc(400% / 6),
-    oklch(84% 0.110 165) 0 calc(500% / 6),
-    oklch(78% 0.130 350) 0) right bottom / calc(100% - 7px) 5px no-repeat; }}
+header {{ display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 2px solid #12171b; }}
+/* **ロゴはドット絵**（2026-12-20、mghcさん（X @mghc0）に頼んで描いてもらったもの。画面のツールバーと同じ絵）。
+   SVGと塗りは backend/logo_svg.py（scripts/build_logo_svg.py が書く）。このページは配色の組を持たないので、リソの8色で固定。
+   2倍（105×24ドット → 210×48px）。押すと編集画面（トップ）へ戻る */
+.mark {{ display: block; line-height: 0; color: inherit; text-decoration: none; }}
+.logo-art {{ display: block; width: 210px; height: 48px; }}
+{LOGO_CSS}
 small {{ color: #53595f; }}
 main {{ max-width: 56rem; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }}
 h1 {{ font-weight: 700; font-size: 1.25rem; margin: 0; }}
@@ -693,7 +682,7 @@ def expired_html(sid: str, base: str, app_url: str | None = None, lang: str = "j
 <meta property="og:description" content="{t(lang, "expired_og")}"><meta name="twitter:card" content="summary_large_image">
 <style>{_page_css(base)}</style></head>
 <body>
-<header><a class="mark" href="{app_url}/">TRACKMENTO</a></header>
+<header><a class="mark" href="{app_url}/" aria-label="TRACKMENTO">{LOGO_SVG}</a></header>
 <main>
   <h1>{t(lang, "expired_title")}</h1>
   <p class="note">{t(lang, "expired_note", days=days)}</p>
@@ -724,7 +713,7 @@ def notice_html(status: int, base: str, app_url: str | None = None, detail: str 
 <meta name="robots" content="noindex">
 <style>{_page_css(base)}</style></head>
 <body>
-<header><a class="mark" href="{app_url}/">TRACKMENTO</a></header>
+<header><a class="mark" href="{app_url}/" aria-label="TRACKMENTO">{LOGO_SVG}</a></header>
 <main>
   <h1>{title}</h1>
   <p class="note">{note}</p>{extra}
@@ -1222,7 +1211,7 @@ def page_html(snap: dict, base: str, app_url: str | None = None, lang: str = "ja
 <meta property="og:description" content="{og_desc}"><meta name="twitter:card" content="summary_large_image">
 <style>{_page_css(base)}</style></head>
 <body>
-<header><a class="mark" href="{app_url}/">TRACKMENTO</a></header>
+<header><a class="mark" href="{app_url}/" aria-label="TRACKMENTO">{LOGO_SVG}</a></header>
 <main>
   {heading}
   <p class="meta pv-hint" id="pv-hint" hidden>{t(lang, "pv_hint")}</p>
@@ -1315,7 +1304,7 @@ section {{ display: grid; gap: 8px; }}
 h2 {{ font-weight: 700; font-size: 1rem; margin: 0; }}
 </style></head>
 <body>
-<header><a class="mark" href="{app_url}/">TRACKMENTO</a></header>
+<header><a class="mark" href="{app_url}/" aria-label="TRACKMENTO">{LOGO_SVG}</a></header>
 <main>
   <h1>{t(lang, "find_title")}</h1>
   <p class="note">{t(lang, "find_note")}</p>
