@@ -477,8 +477,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
-    ("2026-12-20", "ロゴを、mghcさんに描いていただいたドット絵に変えました。編集画面のロゴは、選んだ配色パレットに合わせて色が変わります。画面のいちばん下と運営者ページに、お名前を載せています。URLを貼ったときに出るカードの画像も、新しいロゴにしました。",
-     "The logo is now pixel art drawn by mghc. On the editing screen it takes on the colors of the palette you pick. mghc is credited at the bottom of the screen and on the About page. The link card image now shows the new logo too."),
+    ("2026-12-20", "ロゴを、mghcさんに描いていただいたドット絵に変えました。編集画面のロゴは、選んだ配色パレットに合わせて色が変わります。開いたときやマウスを重ねている間は、文字が跳ねて動きます。画面のいちばん下と運営者ページに、お名前を載せています。URLを貼ったときに表示されるカードの画像も、新しいロゴにしました。",
+     "The logo is now pixel art drawn by mghc. On the editing screen it takes on the colors of the palette you pick, and its letters hop when the page opens and while you hover over it. mghc is credited at the bottom of the screen and on the About page. The link card image now shows the new logo too."),
     ("2026-12-19", "コラムの題と紹介文を、中身が分かりやすい言い方に直しました。運営者ページの紹介とサーバー代のおねがいの欄も、本人の言葉に寄せました。",
      "Retitled the articles and rewrote their summaries to say more plainly what each covers. The About page and the server-cost note now read in the creator's own voice."),
     ("2026-12-19", "共有ページのURLをXなどに貼ったときに出るカードの文を、「（題名）をTRACKMENTOで並べました！」の形に変えました。",
