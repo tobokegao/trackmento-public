@@ -17,7 +17,7 @@ from contextvars import ContextVar
 
 # リンクカードの画像（frontend/og.png）のパス。絵を替えたらvを変える（Xは同じURLの画像を覚えているため）。
 # frontend/index.html の og:image も同じ値にする（2026-12-19）
-OG_IMAGE = "/og.png?v=20261220"
+OG_IMAGE = "/og.png?v=20261220b"
 
 
 def _flag(name: str) -> bool:

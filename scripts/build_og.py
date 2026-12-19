@@ -1,20 +1,20 @@
-"""サイトのリンクカード（frontend/og.png）のキャッチとワードマークを描き直す。
+"""サイトのリンクカード（frontend/og.png、1200×630）を描く。
 
     PYTHONUTF8=1 .venv/Scripts/python scripts/build_og.py
 
-og.pngの図は2026-09-10に作ったものをそのまま使い、右上のキャッチと、右下のワードマーク・下の色帯を消して描き直す
-（何度回しても同じ絵になる）。
-キャッチは2026-12-19に、利用者が縮めたトップのキャッチ（見出し2行＋説明2行）に替えた。それまでの
-「曲単位でジャケットのグリッド画像を作成。…」はAIっぽく読めるとのこと。書体はJFドットM+ 12を整数倍
-（見出し5倍・説明4倍）で描く。Osakaに近いものを、と頼まれたが、手元にOsakaは無い（Mac100%の書体にも
-漢字の入るものが無い）ので、画面の操作部品と同じこの書体にした。ドットが潰れないよう、12pxで描いてから
-最近傍で拡大する。字の塊は左の色のマス（上端64・下端418）の高さの真ん中にそろえ、横は色のマスの右端と
-右の枠のあいだの真ん中に置く（左右の余白を同じにする。2026-12-19、利用者の指摘）。位置は元の絵から測った値: 字面の右端1124px・上端482px、84px、
-色帯は字面から左右に11pxはみ出し、上端550px・高さ17px。
-**2026-12-20から、右下はドット絵のロゴ**（mghcさんに描いてもらったもの。scripts/logo/logo_color.png）。
-6倍（630×144px）の最近傍拡大で、横はキャッチと同じく色のマスの右端と右の枠のあいだの真ん中、
-縦はそれまでのワードマーク（字面482px〜色帯の下端567px）の真ん中にそろえる。
-ロゴの絵を変えたらこれも回し、backend/config.pyのOG_IMAGEとindex.htmlのog:imageの ?v= を変える。
+**2026-12-20に組み直した**（利用者が3案の見本から選んだ「案A」、字は枠つきの6倍）。
+- 左: ロゴのアイコン（市松の地つき、scripts/logo/icon01.png）を14倍（336×336px）。左端は64px、上下は真ん中
+- 右: キャッチ（見出し2行＋説明2行）と、その下にロゴの字（枠と青い帯つき、scripts/logo/text03.png）を6倍（486×144px）。
+  キャッチと字の塊は、アイコンの右端と右の枠のあいだで左右の真ん中、カードの上下の真ん中にそろえる。字はキャッチの真ん中に合わせる
+- 外枠は黒6px、地はリソのクリーム。それまでの絵（2026-09-10の色のマスの図）は使わないので、毎回まっさらから描く
+ロゴの部品はmghcさん（X @mghc0）の納品データの分割版。text03は窓と帯のあいだの線が純黒 #000000 だったので、サイトの黒 #12171b に寄せてある。
+ドット絵はすべて最近傍の整数倍で拡大する（ドットを潰さない）。
+
+キャッチは2026-12-19に、利用者が縮めたトップのキャッチに替えたもの。書体はJFドットM+ 12を整数倍
+（見出し5倍・説明4倍）で描く。Osakaに近いものを、と頼まれたが手元に無いので、画面の操作部品と同じこの書体にした。
+12pxで描いてから最近傍で拡大する。
+
+絵を変えたら、backend/config.pyのOG_IMAGEとindex.htmlのog:imageの ?v= を変える（Xは同じURLの画像を覚えているため）。
 """
 from __future__ import annotations
 
@@ -24,21 +24,20 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OG = ROOT / "frontend" / "og.png"
-LOGO = ROOT / "scripts" / "logo" / "logo_color.png"
-LOGO_K = 6
-LOGO_MID_Y = (482 + 567) // 2   # それまでのワードマークの塊の縦の真ん中
+LOGO_DIR = ROOT / "scripts" / "logo"
+W, H, FRAME = 1200, 630, 6
 
 PAPER = (246, 245, 243)
 INK = (18, 23, 27)
-CLEAR = (340, 444, 1160, 600)    # 消す範囲（図と説明文にはかからない）
+SUB_INK = (83, 89, 95)
+
+ICON, ICON_K, ICON_LEFT = "icon01.png", 14, 64
+TEXT, TEXT_K, TEXT_GAP = "text03.png", 6, 40   # TEXT_GAP: キャッチの下端から字の上端まで
 
 DOT = ROOT / "fonts" / "JF-Dot-MPlus12.ttf"
-SUB_INK = (83, 89, 95)
 CATCH_HEAD = ["あの頃の音MADも、", "いま聴いてるこの曲も。"]   # 5倍（1行10字まで）
 CATCH_SUB = ["それでは一緒に、", "並べてみましょう。"]          # 4倍
 HEAD_K, SUB_K, GAP = 5, 4, 24
-GRID_RIGHT, FRAME_INNER, GRID_TOP, GRID_BOTTOM = 418, 1194, 64, 418   # 色のマスの右端の次・右の枠の内側・マスの上端と下端
-CATCH_CLEAR = (530, 50, 1180, 440)   # 消す範囲（図とワードマークにはかからない）
 
 
 def _dot_line(text: str, k: int) -> tuple[Image.Image, int]:
@@ -53,39 +52,45 @@ def _dot_line(text: str, k: int) -> tuple[Image.Image, int]:
     return im.resize((im.width * k, im.height * k), Image.NEAREST), 15 * k
 
 
-def _catch(im: Image.Image) -> None:
-    ImageDraw.Draw(im).rectangle(CATCH_CLEAR, fill=PAPER)
+def _catch() -> Image.Image:
+    """キャッチの塊（透過、字面の左端から右端まで）。"""
     rows = [(_dot_line(t, HEAD_K), INK) for t in CATCH_HEAD] + [None] + [(_dot_line(t, SUB_K), SUB_INK) for t in CATCH_SUB]
-    total = sum(r[0][1] for r in rows if r) + GAP
-    y = GRID_TOP + (GRID_BOTTOM - GRID_TOP - total) // 2
-    # 字面（インクのある所）の左端と右端で測って、左右の余白をそろえる
     boxes = [r[0][0].getbbox() for r in rows if r]
     ink_l, ink_r = min(b[0] for b in boxes), max(b[2] for b in boxes)
-    x = GRID_RIGHT + (FRAME_INNER - GRID_RIGHT - (ink_r - ink_l)) // 2 - ink_l
+    blk = Image.new("RGBA", (ink_r - ink_l, sum(r[0][1] for r in rows if r) + GAP), (0, 0, 0, 0))
+    y = 0
     for r in rows:
         if r is None:
             y += GAP
             continue
         (mask, step), ink = r
-        if x + mask.width > FRAME_INNER - 24:
-            raise SystemExit(f"キャッチが右の枠に近すぎる: {mask.width}px")
-        im.paste(Image.new("RGB", mask.size, ink), (x, y), mask)
+        blk.paste(Image.new("RGBA", mask.size, ink + (255,)), (-ink_l, y), mask)
         y += step
+    return blk
+
+
+def _part(name: str, k: int) -> Image.Image:
+    im = Image.open(LOGO_DIR / name).convert("RGBA")
+    return im.resize((im.width * k, im.height * k), Image.NEAREST)
 
 
 def main() -> int:
-    im = Image.open(OG).convert("RGB")
-    _catch(im)
-    ImageDraw.Draw(im).rectangle(CLEAR, fill=PAPER)
-    logo = Image.open(LOGO).convert("RGB")
-    logo = logo.resize((logo.width * LOGO_K, logo.height * LOGO_K), Image.NEAREST)
-    x = GRID_RIGHT + (FRAME_INNER - GRID_RIGHT - logo.width) // 2
-    y = LOGO_MID_Y - logo.height // 2
-    if not (CLEAR[0] <= x and x + logo.width <= CLEAR[2] and CLEAR[1] <= y and y + logo.height <= CLEAR[3]):
-        raise SystemExit(f"ロゴが消した範囲からはみ出す: {x},{y} {logo.size}")
-    im.paste(logo, (x, y))
+    im = Image.new("RGB", (W, H), INK)
+    ImageDraw.Draw(im).rectangle((FRAME, FRAME, W - FRAME - 1, H - FRAME - 1), fill=PAPER)
+    icon = _part(ICON, ICON_K)
+    im.paste(icon, (ICON_LEFT, (H - icon.height) // 2), icon)
+    catch, text = _catch(), _part(TEXT, TEXT_K)
+    left, right = ICON_LEFT + icon.width, W - FRAME   # 右の塊を置く幅（アイコンの右端から右の枠の内側まで）
+    total = catch.height + TEXT_GAP + text.height
+    y = (H - total) // 2
+    cx = left + (right - left - catch.width) // 2
+    im.paste(catch, (cx, y), catch)
+    tx = cx + (catch.width - text.width) // 2
+    im.paste(text, (tx, y + catch.height + TEXT_GAP), text)
+    if cx + catch.width > right - 24 or y < FRAME + 24:
+        raise SystemExit("キャッチが枠に近すぎる")
     im.save(OG, optimize=True)
-    print(f"書き出し: {OG.relative_to(ROOT)}（ロゴ {x}〜{x + logo.width}px × {y}〜{y + logo.height}px）")
+    print(f"書き出し: {OG.relative_to(ROOT)}（アイコン{icon.size}・キャッチ{cx},{y}・字{tx},{y + catch.height + TEXT_GAP}）")
     return 0
 
 
