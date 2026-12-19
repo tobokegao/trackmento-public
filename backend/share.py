@@ -24,7 +24,7 @@ import io
 from PIL import Image
 
 from backend import names, render, shareindex, storage
-from backend.config import public_mode, share_no_expiry, share_retention_days
+from backend.config import OG_IMAGE, public_mode, share_no_expiry, share_retention_days
 from backend.grids import GridDoc
 from backend.models import BANDCAMP_RE
 
@@ -332,9 +332,9 @@ TEXT = {
         # 2026-12-12より後の共有。「永久」とは言い切らない（容量が足りないときは古いものから消す）
         "expires_none": "期限なし（作成から{days}日を過ぎると、保存容量が足りないときに古いものから消すことがあります）",
         "expires_kept": "期限なし（「共有を残す」を押した共有です。保存容量が足りないときも、消すのはいちばん最後です）",
-        "og_share": "トラック共有サイト #TRACKMENTOからシェア:「{title}」",
+        "og_share": "「{title}」をTRACKMENTOで並べました！",
         "untitled": "無題",
-        "og_share_untitled": "トラック共有サイト #TRACKMENTOからシェア",
+        "og_share_untitled": "TRACKMENTOで並べました！",
         "find_title": "みんなのグリッドを探す",
         "find_note": "トラック名やアーティスト名で、そのトラックが入っているグリッドを探せます。",
         "find_opt": "ここに出るのは、共有するときに「みんなのグリッドに載せる」にチェックを入れたものだけです（既定は入っていません）。ほかの共有はURLを知っている人だけが見られます。",
@@ -414,9 +414,9 @@ TEXT = {
         "expires_days": "Expires {days} days after it was made",
         "expires_none": "No expiry date (after {days} days, the oldest shares may be deleted if storage runs short)",
         "expires_kept": "No expiry date (the person who shared it chose “Keep this share”, so it will be among the last to go if storage runs short)",
-        "og_share": "Shared from #TRACKMENTO, the track-grid maker: \u201c{title}\u201d",
+        "og_share": "Made \u201c{title}\u201d on TRACKMENTO!",
         "untitled": "Untitled",
-        "og_share_untitled": "Shared from #TRACKMENTO, a track grid maker",
+        "og_share_untitled": "Made on TRACKMENTO!",
         "find_title": "Find shared grids",
         "find_note": "Search by track or artist name to find grids that contain it.",
         "find_opt": "Only grids whose maker ticked “Add to everyone's grids” when sharing appear here (it is off by default). Every other share stays visible only to people who have its URL.",
@@ -689,7 +689,7 @@ def expired_html(sid: str, base: str, app_url: str | None = None, lang: str = "j
 <title>{t(lang, "expired_title")} — TRACKMENTO</title>
 <link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" href="/favicon.png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="TRACKMENTO"><meta property="og:image" content="{base}/og.png"><meta name="twitter:image" content="{base}/og.png">
+<meta property="og:title" content="TRACKMENTO"><meta property="og:image" content="{base}{OG_IMAGE}"><meta name="twitter:image" content="{base}{OG_IMAGE}">
 <meta property="og:description" content="{t(lang, "expired_og")}"><meta name="twitter:card" content="summary_large_image">
 <style>{_page_css(base)}</style></head>
 <body>

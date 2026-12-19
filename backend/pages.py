@@ -14,7 +14,7 @@ import html
 import re
 
 from backend import articles, howto, share, storage
-from backend.config import share_retention_days
+from backend.config import OG_IMAGE, share_retention_days
 
 TITLES = {
     "guide": {"ja": "使い方", "en": "How to use"},
@@ -471,6 +471,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-19", "共有ページのURLをXなどに貼ったときに出るカードの文を、「（題名）をTRACKMENTOで並べました！」の形に変えました。",
+     "The link card for a shared page now reads: Made “(title)” on TRACKMENTO!"),
     ("2026-12-19", "トップページのURLをXなどに貼ったときに出るリンクのカードの文を、トップのキャッチコピー「あの頃の音MADも、いま聴いてるこの曲も。」に替えました。",
      "The link card shown when you paste the top page URL on X and elsewhere now uses the site's catchphrase."),
     ("2026-12-19", "画面の案内やコラムの文を、読みやすく直しました（日本語の表示だけ）。使い方の「よくある質問」にある広告についての答えを、今の画面に合わせました。",
@@ -987,8 +989,8 @@ def _card_meta(base: str, title: str, url: str, description: str | None = None, 
     desc = f'<meta property="og:description" content="{html.escape(description)}">' if description else ""
     return (f'<meta property="og:type" content="{og_type}"><meta property="og:site_name" content="TRACKMENTO">'
             f'<meta property="og:title" content="{html.escape(title)}">{desc}'
-            f'<meta property="og:url" content="{url}"><meta property="og:image" content="{b}/og.png">'
-            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{b}/og.png">')
+            f'<meta property="og:url" content="{url}"><meta property="og:image" content="{b}{OG_IMAGE}">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{b}{OG_IMAGE}">')
 
 
 def page_html(kind: str, base: str, app_url: str | None = None, lang: str = "ja", nonce: str = "") -> str:

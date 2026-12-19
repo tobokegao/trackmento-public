@@ -15,6 +15,11 @@ import socket
 from contextvars import ContextVar
 
 
+# リンクカードの画像（frontend/og.png）のパス。絵を替えたら v を変える（Xは同じURLの画像を覚えているため）。
+# frontend/index.html の og:image も同じ値にする（2026-12-19）
+OG_IMAGE = "/og.png?v=20261219b"
+
+
 def _flag(name: str) -> bool:
     return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
 
