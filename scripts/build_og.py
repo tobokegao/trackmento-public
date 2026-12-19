@@ -8,7 +8,8 @@ og.pngの図は2026-09-10に作ったものをそのまま使い、右上のキ�
 「曲単位でジャケットのグリッド画像を作成。…」はAIっぽく読めるとのこと。書体はJFドットM+ 12を整数倍
 （見出し5倍・説明4倍）で描く。Osakaに近いものを、と頼まれたが、手元にOsakaは無い（Mac100%の書体にも
 漢字の入るものが無い）ので、画面の操作部品と同じこの書体にした。ドットが潰れないよう、12pxで描いてから
-最近傍で拡大する。字の塊は左の色のマス（上端64・下端418）の高さの真ん中にそろえる。位置は元の絵から測った値: 字面の右端1124px・上端482px、84px、
+最近傍で拡大する。字の塊は左の色のマス（上端64・下端418）の高さの真ん中にそろえ、横は色のマスの右端と
+右の枠のあいだの真ん中に置く（左右の余白を同じにする。2026-12-19、利用者の指摘）。位置は元の絵から測った値: 字面の右端1124px・上端482px、84px、
 色帯は字面から左右に11pxはみ出し、上端550px・高さ17px。
 ロゴのMを変えたらscripts/build_logo_font.py → これ、の順に回す。
 """
@@ -37,7 +38,7 @@ SUB_INK = (83, 89, 95)
 CATCH_HEAD = ["あの頃の音MADも、", "いま聴いてるこの曲も。"]   # 5倍（1行10字まで）
 CATCH_SUB = ["それでは一緒に、", "並べてみましょう。"]          # 4倍
 HEAD_K, SUB_K, GAP = 5, 4, 24
-CATCH_X, GRID_TOP, GRID_BOTTOM = 540, 64, 418
+GRID_RIGHT, FRAME_INNER, GRID_TOP, GRID_BOTTOM = 418, 1194, 64, 418   # 色のマスの右端の次・右の枠の内側・マスの上端と下端
 CATCH_CLEAR = (530, 50, 1180, 440)   # 消す範囲（図とワードマークにはかからない）
 
 
@@ -58,14 +59,18 @@ def _catch(im: Image.Image) -> None:
     rows = [(_dot_line(t, HEAD_K), INK) for t in CATCH_HEAD] + [None] + [(_dot_line(t, SUB_K), SUB_INK) for t in CATCH_SUB]
     total = sum(r[0][1] for r in rows if r) + GAP
     y = GRID_TOP + (GRID_BOTTOM - GRID_TOP - total) // 2
+    # 字面（インクのある所）の左端と右端で測って、左右の余白をそろえる
+    boxes = [r[0][0].getbbox() for r in rows if r]
+    ink_l, ink_r = min(b[0] for b in boxes), max(b[2] for b in boxes)
+    x = GRID_RIGHT + (FRAME_INNER - GRID_RIGHT - (ink_r - ink_l)) // 2 - ink_l
     for r in rows:
         if r is None:
             y += GAP
             continue
         (mask, step), ink = r
-        if CATCH_X + mask.width > 1165:
-            raise SystemExit(f"キャッチが右にはみ出す: {mask.width}px")
-        im.paste(Image.new("RGB", mask.size, ink), (CATCH_X, y), mask)
+        if x + mask.width > FRAME_INNER - 24:
+            raise SystemExit(f"キャッチが右の枠に近すぎる: {mask.width}px")
+        im.paste(Image.new("RGB", mask.size, ink), (x, y), mask)
         y += step
 
 
