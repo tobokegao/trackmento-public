@@ -844,6 +844,11 @@ textarea.input { font: inherit; resize: vertical; min-height: 4.5em; }
 .setbox.gbox + .setbox.gbox { margin-top: 1.3em; }         /* 下の箱の題が上の箱の線に寄りすぎない */
 .setbox > :is(.layouts, .grid-head, .start-themes) { margin-bottom: 0; }   /* 間隔は囲みのgapが出す（`.setbox > *` と書くと、後ろにある .layoutsの指定に負ける） */
 .setbox > .start-themes { border: 0; box-shadow: none; padding: 0; }   /* 囲みの中なので、自分の枠は付けない */
+/* 囲みは列の幅に収める（2026-12-20）。列の幅を中身の長さで決めていたので、4列の幅1280pxで「私の音楽遍歴（中学・高校・大人・今）」の
+   ボタン（.btnは折り返さない）が窓より長くなり、囲みもタイトルの欄も窓の外へはみ出していた（Xの告知用に撮った画面で利用者が気づいた）。
+   お題のボタンだけは折り返す。keep-allで語の途中では切らず、「（」や「・」の所で折る */
+.setbox { grid-template-columns: minmax(0, 1fr); }
+.start-btns .btn { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-align: left; max-width: 100%; }
 .layouts.themes[hidden] { display: none; }   /* 「お題から始める」が出ている間は隠す（.layoutsのdisplay: flexがhiddenに勝つので明示） */
 .pl-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 var(--space-2); }
 .note p { margin: 0; overflow-wrap: anywhere; }
