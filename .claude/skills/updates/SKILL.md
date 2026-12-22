@@ -62,9 +62,9 @@ UPDATED = {"ja": "最終更新: 2026年9月20日", "en": "Last updated: Septembe
 **`UPDATED` が `CHANGES` の先頭より古いと `check_consistency.py` がNGを出す**ので、
 足した日付に合わせて両方（`ja` と `en`）を直す。月と日はゼロ詰めしない（`2026年9月21日` / `September 21, 2026`）。
 
-## 4. まとまった文章になったときだけ添削に回す
+## 4. 添削に回す
 
-1〜2行なら、そのままでよい。**何本もまとめて足したときや、言い回しに迷ったとき**だけ:
+**1〜2行でも、出す前に必ず回す**（公開する文章はすべて添削する）。先にlintを1回かけてから（メモリ `natural-japanese-lint-trial`）:
 
 ```bash
 PYTHONUTF8=1 .venv/Scripts/python scripts/proofread.py <下書き.txt> --out <添削.txt>
