@@ -161,7 +161,7 @@ Webツールとは逆を行く。**素っ気なさと厚みの同居**が持ち�
 ## 環境変数（核だけ。一覧は `docs/env.md`）
 
 - `PUBLIC_MODE` … 1で公開モード。**手元のブラウザ確認でも必ず付ける**（付けないと利用者の `grids/default.json` を上書きする）
-- `MAX_CELLS` / `MAX_SIDE` … マスの総数とPNGの最大辺。**変えるなら4か所すべて**（下の表）
+- `MAX_CELLS` / `MAX_SIDE` … マスの総数とPNGの最大辺。**`MAX_CELLS` を変えるなら4か所すべて**（下の表）
 - R2の4つ（`R2_ACCOUNT_ID` ほか。`R2_PUBLIC_URL` と `R2_ENDPOINT` は任意）… 揃っていないと `get_storage()` が黙ってローカルの `shares/` に落ちる
 - 鍵は**リポジトリに書かない**。本番はRenderのダッシュボード、手元は `.env`、点検はGitHub Secrets
 
