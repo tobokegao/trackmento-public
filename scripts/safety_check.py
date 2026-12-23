@@ -43,8 +43,13 @@ def main() -> int:
     csp = h.get("content-security-policy", "")
     check("CSPがある", bool(csp), csp[:60])
     check("CSP: script-srcはnonceのみ（unsafe-inline / http: が無い）", "script-src 'nonce-" in csp and "unsafe-inline'" not in csp.split("script-src")[1].split(";")[0] if "script-src" in csp else False)
-    check("CSP: connect-srcはselfと検索API（iTunes / MusicBrainz / CAA）だけ",
-          "connect-src 'self' https://itunes.apple.com https://musicbrainz.org https://coverartarchive.org https://archive.org https://*.archive.org https://*.mzstatic.com;" in csp)
+    # 本番は自分のR2（画像・フォントの置き場）が1つ足される（main.pyの_r2_origin）。それ以外が増えていたらNG
+    connect = next((d.split()[1:] for d in csp.split(";") if d.split()[:1] == ["connect-src"]), [])
+    want = {"'self'", "https://itunes.apple.com", "https://musicbrainz.org", "https://coverartarchive.org",
+            "https://archive.org", "https://*.archive.org", "https://*.mzstatic.com"}
+    odd = set(connect) ^ want
+    check("CSP: connect-srcはselfと検索API（iTunes / MusicBrainz / CAA）と自分のR2だけ",
+          odd <= {"https://img.trackmento.com"}, " ".join(sorted(odd)))
     check("CSP: object-src none / base-uri self / frame-ancestors", all(k in csp for k in ("object-src 'none'", "base-uri 'self'", "frame-ancestors")))
     check("X-Content-Type-Options: nosniff", h.get("x-content-type-options", "").lower() == "nosniff")
     check("Referrer-Policyがある", bool(h.get("referrer-policy")), h.get("referrer-policy", ""))

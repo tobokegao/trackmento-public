@@ -30,6 +30,11 @@ jobs:
         uses: pypa/gh-action-pip-audit@v1.1.0
         with:
           inputs: requirements.txt
+          # PillowのImageMathの割り算で落ちる件（GHSA-rr9w-vmjp-9cg9）。ImageMathは使っていないので届かない。
+          # 2026-12-23の時点で修正版が無い（13.0.0が最新）。**修正版が出たらPillowを上げて、この除外を消す**。
+          # GitHubのDependabotの警告（#63）は、気付けるように開いたままにしてある
+          ignore-vulns: |
+            CVE-2026-137940
       - name: 起動テスト（公開モードでアプリを読み込み、主要ルートを叩く）
         env:
           PUBLIC_MODE: "1"
