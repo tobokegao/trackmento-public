@@ -62,7 +62,7 @@ def main() -> int:
         public = bool(hl.json().get("public"))
     except Exception:
         public = False
-    allowed = {"ok", "public", "sources", "storage", "frontend_url", "started_at", "uptime_s", "itunes_server"}   # 公開してよい項目だけ（キー・パス・バージョンは出さない）
+    allowed = {"ok", "public", "sources", "storage", "frontend_url", "started_at", "uptime_s", "itunes_server", "itunes_proxy"}   # 公開してよい項目だけ（キー・パス・バージョンは出さない）
     st = c.get("/status")
     check("/status（Webが使う接続確認。/healthはEasyPrivacyに遮断される）が200", st.status_code == 200, str(st.status_code))
     extra = set(hl.json().keys()) - allowed
