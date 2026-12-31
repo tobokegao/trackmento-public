@@ -32,8 +32,8 @@
    1年キャッシュに乗せるので、リクエストごとに変わるURLを含められない */
 @font-face { font-family: "Silkscreen"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/Silkscreen-Regular.woff2") format("woff2"), url("fonts/Silkscreen-Regular.ttf") format("truetype"); }
 @font-face { font-family: "Silkscreen"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/Silkscreen-Bold.woff2") format("woff2"), url("fonts/Silkscreen-Bold.ttf") format("truetype"); }
-/* 書き出し画像の曲名リストの番号（Pixelify Sansの数字だけ。「1」の字幅をそろえてある。scripts/build_num_font.py） */
-@font-face { font-family: "TM Num"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/TMNum-Regular.woff2") format("woff2"), url("fonts/TMNum-Regular.ttf") format("truetype"); }
+/* 書き出し画像の曲名リストの番号（Pixelify Sansの数字だけ。「1」の字幅をそろえ、2・4・5・7を描き替えてある。scripts/build_num_font.py。**字形を変えたら ?v= を上げる**。backend/main.pyにも同じ字がある） */
+@font-face { font-family: "TM Num"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/TMNum-Regular.woff2?v=3") format("woff2"), url("fonts/TMNum-Regular.ttf") format("truetype"); }
 /* ロゴ専用（Silkscreen BoldのMだけ描き替えたもの。scripts/build_logo_font.py。URLはサーバーが差し込む） */
 @font-face { font-family: "TrackmentoMark"; font-weight: 700; font-style: normal; font-display: swap; src: url("__LOGO_FONT__") format("woff2"), url("fonts/TrackmentoMark-Bold.ttf") format("truetype"); }
 </style>
