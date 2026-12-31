@@ -32,6 +32,8 @@
    1年キャッシュに乗せるので、リクエストごとに変わるURLを含められない */
 @font-face { font-family: "Silkscreen"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/Silkscreen-Regular.woff2") format("woff2"), url("fonts/Silkscreen-Regular.ttf") format("truetype"); }
 @font-face { font-family: "Silkscreen"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/Silkscreen-Bold.woff2") format("woff2"), url("fonts/Silkscreen-Bold.ttf") format("truetype"); }
+/* 書き出し画像の曲名リストの番号（Pixelify Sansの数字だけ。「1」の字幅をそろえてある。scripts/build_num_font.py） */
+@font-face { font-family: "TM Num"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/TMNum-Regular.woff2") format("woff2"), url("fonts/TMNum-Regular.ttf") format("truetype"); }
 /* ロゴ専用（Silkscreen BoldのMだけ描き替えたもの。scripts/build_logo_font.py。URLはサーバーが差し込む） */
 @font-face { font-family: "TrackmentoMark"; font-weight: 700; font-style: normal; font-display: swap; src: url("__LOGO_FONT__") format("woff2"), url("fonts/TrackmentoMark-Bold.ttf") format("truetype"); }
 </style>
@@ -3379,6 +3381,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
   /* 行の見出し（論理px。backend/render.pyのLABEL_COL_PXと同じ値。2026-10-11、お題「私の音楽遍歴」）。
      グリッドの左に見出しの列を足し、各行の高さの中央に字を置く（labelCol。描くのはrenderShareCanvas）。字数はbackend/grids.pyのMAX_ROW_LABELと同じ */
   const LIST_HEAD_SCALE = 1.25;   // 曲名リストの見出しの字（曲名の字に対する倍率。backend/render.pyと同じ）
+  const NUM_SCALE = 1.0;   // 曲名リストの番号の字（曲名の字に対する倍率。字はTM Num。番号の後ろの空きは0.8倍のまま。backend/render.pyと同じ）
   const LABEL_COL_PX = 64, MAX_ROW_LABEL = 12, ROW_GAP_FRAC = 0.5;   // ROW_GAP_FRAC: 見出しがあるときの行の間隔（マスの高さに対する比）
   const TITLE_OVER_LABEL = 1.5;   // 行の見出しがあるとき、タイトルの字は見出しのこの倍率以上（backend/render.pyと同じ）
   const LABEL_WRAP_W = 4 * LABEL_COL_PX, LABEL_LEAD = 1.2;   // 見出しを2行に折る幅（全角4字ぶん）と2行の送り（backend/render.pyと同じ）
@@ -6850,7 +6853,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
   function warmCharWidths() {
     if (!window.requestIdleCallback) return;
     cancelIdleCallback(warmCharsId);
-    const chars = [...new Set(shareFontText())], fonts = [fontBold(24), fontRegular(24)], pix = fontPixel(24);
+    const chars = [...new Set(shareFontText())], fonts = [fontBold(24), fontRegular(24)], pix = fontNum(24);
     let i = 0;
     const step = (dl) => {
       while (i < chars.length && dl.timeRemaining() > 2) {
@@ -6881,7 +6884,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     // 折り返しは字の単位。曲の単位で折ると行の頭がいつも番号になって規則的に見えるため。
     // そのかわりサーバー（PIL）とブラウザ（Canvas）で折り返す位置がわずかにずれる
     const ctx = probe;
-    const fonts = { num: fontPixel(Math.round(fontS * 0.8)), title: fontBold(fontS), artist: fontRegular(fontS), head: fontBold(Math.round(fontS * LIST_HEAD_SCALE)) };
+    const fonts = { num: fontNum(Math.round(fontS * NUM_SCALE)), title: fontBold(fontS), artist: fontRegular(fontS), head: fontBold(Math.round(fontS * LIST_HEAD_SCALE)) };
     // **PILは字幅を1/64 pxの固定小数で返す**。Canvasの実数をそこへ丸めてから1pxに丸めないと、
     // 実寸がちょうど .5になる字（IBM Plexのe / r / -）だけ両者の丸めが1px食い違い、
     // その字から先の折り返しが全部ずれる（回り込みの突き合わせで2.9% の差になっていた）
@@ -7529,7 +7532,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
   const ARTIST_ROWS1 = 1 / TITLE_SHRINK[TITLE_SHRINK.length - 1];      // 1.25 … 0.8に縮めれば1行に入る上限
   const ARTIST_CLIP = 1 + 1 / TITLE_SHRINK[TITLE_SHRINK.length - 1];   // 2.25 … 2行に折っても入らない名前は「…」
   /* 番号（2桁）とその後ろの空きの幅。字ごとに1pxへ丸めて測る（backendの _num_wと同じ） */
-  const numW = (fontS) => charW1(fontPixel(Math.round(fontS * 0.8)), "0") * 2 + Math.round(fontS * 0.8);
+  const numW = (fontS) => charW1(fontNum(Math.round(fontS * NUM_SCALE)), "0") * 2 + Math.round(fontS * 0.8);
   /* アーティスト名に要る行数（0〜2）。**割り付けと描画で必ず同じ値を使う**（backendの _artist_rowsと同じ） */
   function artistRows(artist, fontS, avail) {
     if (!artist) return 0;
@@ -9173,7 +9176,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (ctx.measureText(text.slice(0, mid) + "…").width <= maxW) lo = mid; else hi = mid - 1; }
     return text.slice(0, lo) + "…";
   }
-  const fontBold = (px) => `700 ${px}px "IBM Plex Sans JP"`, fontRegular = (px) => `400 ${px}px "IBM Plex Sans JP"`, fontPixel = (px) => `700 ${px}px "Silkscreen"`;
+  const fontBold = (px) => `700 ${px}px "IBM Plex Sans JP"`, fontRegular = (px) => `400 ${px}px "IBM Plex Sans JP"`, fontPixel = (px) => `700 ${px}px "Silkscreen"`, fontNum = (px) => `400 ${px}px "TM Num"`;   /* fontPixelはマスの番号バッジ、fontNumは曲名リストの番号 */
   /* 出力の最大辺。既定2400（Xのタイムライン表示は最大 約1200px幅なので十分。保存容量は3200の約0.56倍）。
      メモリの少ない端末は2000。SafariはdeviceMemoryを出さないので2400。
      **指で触る端末（スマホ・タブレット）も2000**（2026-09-19）。点検で共有画像の送信が5% 以上20秒を超え、
@@ -9255,7 +9258,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     });
     $("#inapp-close").addEventListener("click", () => { box.hidden = true; try { sessionStorage.setItem("trackmento:inapp-dismissed", "1"); } catch { /* ignore */ } });
   }
-  const shareFontSpecs = () => [fontBold(24), fontRegular(24), fontPixel(24)];
+  const shareFontSpecs = () => [fontBold(24), fontRegular(24), fontPixel(24), fontNum(24)];
   // フォントはunicode-rangeで分割してあるので、描く文字を渡して必要な断片だけ読み込む（曲名・アーティスト名・タイトル・番号・「…」）
   const shareFontText = () =>
     ["TRACKMENTO 0123456789…", state.title, ...state.rowLabels, ...state.cells.filter(Boolean).flatMap(t => [t.title, t.artist])].map(v => oneLine(v || "")).join(" ");
@@ -9526,7 +9529,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     }
     if (L.grp) {
       // まとまりごとの曲名（backend/render.pyの _draw_groupsと同じ）。右置きは曲名＋アーティスト名の2行か1行型をk列、下置きは流し込み
-      const fs = Math.max(8, sc(L.fontS)), fNum = fontPixel(Math.max(8, sc(L.fontS * 0.8)));
+      const fs = Math.max(8, sc(L.fontS)), fNum = fontNum(Math.max(8, sc(L.fontS * NUM_SCALE)));
       const fT = fontBold(fs), faPx = Math.max(8, Math.round(fs * ARTIST_SCALE)), fA = fontRegular(faPx);
       groupsOf(VC, EX.cols, EX.rows).forEach(([a, b, ts], gi) => {
         if (!ts.length) return;
@@ -9599,7 +9602,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     if (L.wrap && L.wrapRows) {
       // 曲名をマス1つ1つの横に並べる（柱・1列の並び）。番号 → 曲名、その下にアーティスト名
       const fs = Math.max(8, sc(L.fontS));
-      const fNum = fontPixel(Math.max(8, sc(L.fontS * 0.8)));
+      const fNum = fontNum(Math.max(8, sc(L.fontS * NUM_SCALE)));
       const fT = fontBold(fs), fA = fontRegular(Math.max(8, Math.round(fs * ARTIST_SCALE)));
       // **段の持ち方は2通り**（backend/render.pyと同じ。2026-09-25）。マスごと（slabRows）は段がマスの位置ごとにある
       // （段の数 ＝ マスの数）ので、空きマスの段は残して何も描かない。縦一列・表（slabStack）は曲の入ったマスだけを
@@ -9675,7 +9678,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
     } else if (L.wrap) {
       // 曲名をマスの塊のまわりに回り込ませる（backend/render.pyと同じ規則）
       const fs = Math.max(8, sc(L.fontS));
-      const fonts = { num: fontPixel(Math.max(8, sc(L.fontS * 0.8))), title: fontBold(fs), artist: fontRegular(fs), head: fontBold(Math.max(8, Math.round(fs * LIST_HEAD_SCALE))) };
+      const fonts = { num: fontNum(Math.max(8, sc(L.fontS * NUM_SCALE))), title: fontBold(fs), artist: fontRegular(fs), head: fontBold(Math.max(8, Math.round(fs * LIST_HEAD_SCALE))) };
       const colors = { num: cssRgb(muted), title: cssRgb(ink), artist: cssRgb(muted), head: cssRgb(ink) };
       // **行の中身は1本のベースラインに乗せる**（backend/render.pyと同じ）。textBaseline="middle"
       // とPILのanchor="lm" は基準が違い、文字が大きいほど食い違う（出力64pxで10pxずれた）
@@ -9719,7 +9722,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
       if (L.sbFlow) {
         // 曲名を続けて流し込む。行の中身は種類ごとに書体と色を変えて描く
         const fs = Math.max(8, sc(L.fontS));
-        const fonts = { num: fontPixel(Math.max(8, sc(L.fontS * 0.8))), title: fontBold(fs), artist: fontRegular(fs), head: fontBold(Math.max(8, Math.round(fs * LIST_HEAD_SCALE))) };
+        const fonts = { num: fontNum(Math.max(8, sc(L.fontS * NUM_SCALE))), title: fontBold(fs), artist: fontRegular(fs), head: fontBold(Math.max(8, Math.round(fs * LIST_HEAD_SCALE))) };
         const colors = { num: cssRgb(muted), title: cssRgb(ink), artist: cssRgb(muted), head: cssRgb(ink) };
         // 行の中身は1本のベースラインに乗せる（上の回り込みと同じ理由）
         ctx.textBaseline = "alphabetic";
@@ -9755,7 +9758,7 @@ label[for="bc-url"] { font-family: var(--font-body); font-size: var(--text-sm); 
         if (pused && pused + r > rowsPerCol && L.sbCols > 1) { pcol++; pused = 0; }
         places.push([pcol, pused]); pused += r;
       }
-      const fontS = Math.max(8, sc(L.fontS)), numFont = fontPixel(Math.max(8, sc(L.fontS * 0.8)));
+      const fontS = Math.max(8, sc(L.fontS)), numFont = fontNum(Math.max(8, sc(L.fontS * NUM_SCALE)));
       const titleFont2 = fontBold(fontS), artistFont = fontRegular(Math.max(8, Math.round(fontS * ARTIST_SCALE)));
       const headFont = fontBold(Math.max(8, Math.round(fontS * LIST_HEAD_SCALE)));   // 行の見出し
       const rowY = (r) => sc(sy + r * L.lineH + L.lineH / 2);

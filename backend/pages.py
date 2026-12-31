@@ -27,7 +27,7 @@ TITLES = {
 }
 NAV = {"ja": ("画面へ戻る", "使い方", "使い方の動画", "コラム", "プライバシーポリシー", "利用規約", "運営者", "更新情報"),
        "en": ("Back to the app", "How to use", "How-to videos", "Articles", "Privacy policy", "Terms", "About", "Updates")}
-UPDATED = {"ja": "最終更新: 2026年12月20日", "en": "Last updated: December 20, 2026"}
+UPDATED = {"ja": "最終更新: 2026年12月31日", "en": "Last updated: December 31, 2026"}
 OFFICIAL = "https://tobokegao.github.io/ja/about/", "https://tobokegao.github.io/about/"
 CONTACT_FORM = "https://forms.gle/2ktpQAXMjJrkFJFz8"   # お問い合わせフォーム（Googleフォーム。2026-09-19）
 
@@ -477,6 +477,8 @@ otoDB and the music sites of the links you enter. TRACKMENTO is not affiliated w
 # **利用者に見える変化だけ**を、日付と1〜2行で書く（内部の直し・点検の話は書かない）。新しいものを先頭に足す。
 # 「検討中」の一覧は置かない（一人で運営しているので、約束に見えるものを増やさない）
 CHANGES: list[tuple[str, str, str]] = [
+    ("2026-12-31", "書き出す画像の曲名リストで、曲の番号の字を曲名に合う縦長のドット文字に変えました。番号は少し大きくなり、離れて見ても読みやすくなります。マスに付く番号バッジの字はこれまでと同じです。",
+     "In exported images, the track numbers in the track list now use a taller pixel typeface that sits better beside the track titles. The numbers are a little larger and easier to read from a distance. The number badges on the cells look the same as before."),
     ("2026-12-20", "パソコンの画面の幅によって、「お題から始める」の長いボタンとタイトルの欄がグリッドの窓からはみ出していたのを直しました。長いボタンは折り返して表示します。",
      "Fixed the long “Start from a theme” buttons and the title field spilling out of the grid window at some desktop widths. Long buttons now wrap."),
     ("2026-12-20", "ロゴを、mghcさんに描いていただいたドット絵に変えました。編集画面のロゴは、選んだ配色パレットに合わせて色が変わります。開いたときやマウスを重ねている間は、文字が跳ねて動きます。画面のいちばん下と運営者ページに、お名前を載せています。URLを貼ったときに表示されるカードの画像も、新しいロゴにしました。",

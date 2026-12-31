@@ -208,6 +208,7 @@ Webツールとは逆を行く。**素っ気なさと厚みの同居**が持ち�
 - マスの上限: 4か所（上の表）
 - 文言: 日本語の原文と `EN` 表 → `scripts/check_i18n.py`
 - 色・比率・`CELL_W` / `CELL_H_BY_RATIO` / `GAP_PX` / `MAX_SIDE`: `render.py` と `index.html`
+- 曲名リストの番号の字: `font("num", …)` / `NUM_SCALE` ↔ `fontNum` / `NUM_SCALE`（字はTM Num。`scripts/build_num_font.py` が作る。`docs/layout.md` の「曲名リストの番号の字」）
 - 背景の画像: `render.py` の `_paint_bg_image` ↔ `renderShareCanvas` の頭（切り抜き・`bgImageAlpha` の濃さ）
 - マスへの絵の入れ方: `_cover_blur_pad` / `blur_margin` ↔ `coverBlurPad` / `blurMargin`（**下地はマスより広く作ってから切り取る**）
 - 行の見出しの列と行の間隔: `_label_col` / `_label_lines` / `_row_gap` / `LABEL_COL_PX` / `ROW_GAP_FRAC` ↔ `labelCol` / `labelLines` / `rowGap` / 同名の定数（`gw` に列を、縦の送りに間隔を足す）。曲名リストの見出しは `_songs` / `_nums` / `cell_nums` / `_Head` / `LIST_HEAD_SCALE` ↔ `listCells` / `listNums` / `cellNums` / `LIST_HEAD_SCALE`（番号は見出しごとに01から。共有ページの一覧も `cell_nums`）。まとまりごとの組み方は `_groups` / `_group_layout` / `_draw_groups` / `GRP_*` ↔ `groupsOf` / `groupLayout` / `GRP_*`。見出しがあるときのタイトルの下限 `TITLE_OVER_LABEL` も両方。字数の上限は `grids.py` の `MAX_ROW_LABEL` ↔ frontendの `MAX_ROW_LABEL`

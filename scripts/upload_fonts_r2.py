@@ -53,7 +53,7 @@ def main() -> int:
     # 分割フォント（断片）＋ ピクセルフォント（Silkscreen）。Silkscreenは分割していないので
     # fonts/ 直下にあり、本体と共有ページの両方が読む。R2に置かないとサーバーから出続ける
     files = (sorted((ROOT / "fonts" / "split").glob("*.woff2")) + sorted((ROOT / "fonts").glob("Silkscreen-*.woff2"))
-             + sorted((ROOT / "fonts").glob("TrackmentoMark-*.woff2")))
+             + sorted((ROOT / "fonts").glob("TrackmentoMark-*.woff2")) + sorted((ROOT / "fonts").glob("TMNum-*.woff2")))
     if not files:
         print("fonts/split/*.woff2がありません（python scripts/build_fonts.pyで生成）", file=sys.stderr)
         return 1
@@ -67,8 +67,8 @@ def main() -> int:
     total = 0
     for f in files:
         key = PREFIX + f.name
-        # ロゴのフォントは名前を変えずに作り直すので、毎回上げ直す（数KB）
-        if key in have and not f.name.startswith("TrackmentoMark-"):
+        # ロゴと番号（TM Num）のフォントは名前を変えずに作り直すので、毎回上げ直す（数KB）
+        if key in have and not f.name.startswith(("TrackmentoMark-", "TMNum-")):
             skip += 1
             continue
         data = f.read_bytes()

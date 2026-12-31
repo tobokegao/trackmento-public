@@ -522,6 +522,8 @@ Inside Macintosh / Mac OS 8のHIGと突き合わせて直した。
   （ttfの控えはサーバーのまま。woff2を読めない環境用で、まず使われない）。共有ページは
   `share.py` の `_silkscreen_url()`。点検で `/fonts/Silkscreen-Bold.woff2` が2時間に253件出ていたのを移した。
   **ファイル名にハッシュが入っていない**ので、フォント自体を差し替えたときは `--force` で上げ直す
+  **曲名リストの番号の字（TM Num）も同じ配り方**（2026-12-31）。`index()` が `TMNum-Regular.woff2` のURLをR2に差し替える。
+  画面の部品には使わず、書き出し画像を描くときだけ読む（`shareFontSpecs`）。作り方は `docs/layout.md` の「曲名リストの番号の字」
 
   断片はR2から配る（`/fonts-css/<name>` がCSSの `src` をR2の公開URLに差し替えて返す）。Render前段のCloudflareはWeb Serviceの応答をキャッシュせず、フォントが新規訪問1回あたり210KB（実測）で転送量の大半を占めていたため。`FONTS_FROM_R2=0` で従来どおりサーバーから配る。R2側のCORS設定と、CSPの `font-src` / `connect-src` への公開URLの追加が前提（`_r2_origin()` が組み立てる）。共有画像の描画前は `loadShareFonts` が描く文字を渡して必要断片だけ読む。サーバー描画は `fonts/*.ttf` のまま。共有ページはシステムフォント（Silkscreenのみ読む）
 

@@ -666,7 +666,7 @@ async def index(request: Request) -> HTMLResponse:
     # ピクセルフォント（Silkscreen）もR2から配る。分割していないので <link> ではなくHTML内の
     # @font-faceを直接書き換える。**ttfの控えはサーバーのまま**（woff2を読めない古い環境用で、まず使われない）
     if (fbase := _fonts_r2_base()):
-        for _f in ("Silkscreen-Regular.woff2", "Silkscreen-Bold.woff2"):
+        for _f in ("Silkscreen-Regular.woff2", "Silkscreen-Bold.woff2", "TMNum-Regular.woff2"):
             html = html.replace(f'url("fonts/{_f}")', f'url("{fbase}/{_f}")')   # **woff2だけ**（ttfはR2に置いていない）
     # ETagはnonceを入れる前の内容から作る（nonceは毎回変わる）。ブラウザが同じETagを持っていれば304で本文（約40KB）を省く。
     # 304にはCSPヘッダーを付けない（付けるとキャッシュ済み本文のnonceと食い違ってスクリプトが止まる。middleware側で除外）

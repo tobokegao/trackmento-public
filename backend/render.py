@@ -150,14 +150,14 @@ def char_w(kind: str, size: int, ch: str) -> float:
 
 
 def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
-    """kind: 'bold' | 'regular' | 'pixel'（Silkscreen Bold）"""
+    """kind: 'bold' | 'regular' | 'pixel'（Silkscreen Bold。マスの番号バッジ）| 'num'（TM Num。曲名リストの番号）"""
     key = (kind, size)
     with _font_lock:
         f = _font_cache.get(key)
         if f is not None:
             _font_cache.move_to_end(key)
             return f
-    name = {"bold": "IBMPlexSansJP-Bold.ttf", "regular": "IBMPlexSansJP-Regular.ttf", "pixel": "Silkscreen-Bold.ttf"}[kind]
+    name = {"bold": "IBMPlexSansJP-Bold.ttf", "regular": "IBMPlexSansJP-Regular.ttf", "pixel": "Silkscreen-Bold.ttf", "num": "TMNum-Regular.ttf"}[kind]
     p = FONTS / name
     try:
         f = ImageFont.truetype(str(p), size)
@@ -638,6 +638,10 @@ CLIP_GAIN = 0.35          # 右に置くとき、名前が消える曲が1つ増
 
 
 LIST_HEAD_SCALE = 1.25   # 曲名リストの見出しの字（曲名の字に対する倍率）。同じ大きさだと見分けにくい（2026-10-11、利用者の指摘）。frontendと同じ値
+# 曲名リストの番号の字（曲名の字に対する倍率）。字はTM Num（Pixelify Sansの数字。scripts/build_num_font.py）。
+# 2026-12-31にSilkscreen Boldの0.8倍から替えた（横長で背が低く、縦長の曲名と噛み合わないと利用者）。
+# 字面の高さは曲名の大文字の0.85倍ほどになる。**番号の後ろの空きは曲名の0.8倍のまま**。frontendと同じ値
+NUM_SCALE = 1.0
 
 
 @dataclass(frozen=True)
@@ -734,7 +738,7 @@ def _canon(doc: GridDoc) -> GridDoc:
 
 def _num_w(font_s: int) -> float:
     """番号（2桁）とその後ろの空きの幅。**字ごとに1pxへ丸めて測る**（PILとCanvasで食い違わない）"""
-    return char_w("pixel", rnd(font_s * 0.8), "0") * 2 + rnd(font_s * 0.8)
+    return char_w("num", rnd(font_s * NUM_SCALE), "0") * 2 + rnd(font_s * 0.8)
 
 
 def _artist_rows(artist: str, font_s: int, avail: float) -> int:
@@ -998,7 +1002,7 @@ def _flow_rows(doc: GridDoc, font_s: int, max_w: float,
     行には「使った幅」と「曲の切れ目の数」を添える。描画側が余った幅を切れ目に配って
     右端をそろえる。
     """
-    sizes = {"num": ("pixel", rnd(font_s * 0.8)), "title": ("bold", font_s), "artist": ("regular", font_s),
+    sizes = {"num": ("num", rnd(font_s * NUM_SCALE)), "title": ("bold", font_s), "artist": ("regular", font_s),
              "head": ("bold", rnd(font_s * LIST_HEAD_SCALE))}   # 行の見出しは大きい字（幅もその字で測る）
     fonts = {k: font(*v) for k, v in sizes.items()}
     gap = float(rnd(fonts["title"].getlength("　")))   # 曲と曲のあいだは全角空白1つぶん
@@ -2732,7 +2736,7 @@ def render(doc: GridDoc) -> Image.Image:
     # 曲名をマス1つ1つの横に並べる（柱・1列の並び）。番号 → 曲名、その下にアーティスト名
     if L.wrap and L.wrap_rows:
         fs = max(8, sc(L.font_s))
-        f_num = font("pixel", max(8, sc(L.font_s * 0.8)))
+        f_num = font("num", max(8, sc(L.font_s * NUM_SCALE)))
         f_t = font("bold", fs)
         f_a = font("regular", max(8, rnd(fs * ARTIST_SCALE)))
         # **段の持ち方は2通り**（2026-09-25）。マスごと（`_slab_rows`）は段がマスの位置ごとにある（段の数 ＝ マスの数）ので、
@@ -2800,7 +2804,7 @@ def render(doc: GridDoc) -> Image.Image:
     # 曲名（マスの塊のまわりに回り込ませる）
     if L.wrap:
         fs = max(8, sc(L.font_s))
-        sizes = {"num": ("pixel", max(8, sc(L.font_s * 0.8))), "title": ("bold", fs), "artist": ("regular", fs),
+        sizes = {"num": ("num", max(8, sc(L.font_s * NUM_SCALE))), "title": ("bold", fs), "artist": ("regular", fs),
                  "head": ("bold", max(8, rnd(fs * LIST_HEAD_SCALE)))}
         f_flow = {k: font(*v) for k, v in sizes.items()}
         colors = {"num": muted, "title": ink, "artist": muted, "head": ink}
@@ -2845,7 +2849,7 @@ def render(doc: GridDoc) -> Image.Image:
         if L.sb_flow:
             # 曲名を続けて流し込む。行の中身は種類ごとに書体と色を変えて描く
             fs = max(8, sc(L.font_s))
-            sizes = {"num": ("pixel", max(8, sc(L.font_s * 0.8))), "title": ("bold", fs), "artist": ("regular", fs),
+            sizes = {"num": ("num", max(8, sc(L.font_s * NUM_SCALE))), "title": ("bold", fs), "artist": ("regular", fs),
                      "head": ("bold", max(8, rnd(fs * LIST_HEAD_SCALE)))}
             f_flow = {k: font(*v) for k, v in sizes.items()}
             colors = {"num": muted, "title": ink, "artist": muted, "head": ink}
@@ -2887,7 +2891,7 @@ def render(doc: GridDoc) -> Image.Image:
             places.append((col, used))
             used += r
         font_s = max(8, sc(L.font_s))
-        f_num = font("pixel", max(8, sc(L.font_s * 0.8)))
+        f_num = font("num", max(8, sc(L.font_s * NUM_SCALE)))
         f_title = font("bold", font_s)
         f_artist = font("regular", max(8, rnd(font_s * ARTIST_SCALE)))
         f_head = font("bold", max(8, rnd(font_s * LIST_HEAD_SCALE)))   # 行の見出し
@@ -3006,7 +3010,7 @@ def _draw_groups(d: ImageDraw.ImageDraw, doc: GridDoc, L: Layout, y0: float, sc,
     """まとまりごとの曲名（`_group_layout`）。右置きは1曲を曲名＋アーティスト名の2行で、まとまりの高さの真ん中に積む。
     下置きはそのまとまりの曲だけを流し込む。frontendのrenderShareCanvasの同じ所と対で直すこと"""
     fs = max(8, sc(L.font_s))
-    f_num = font("pixel", max(8, sc(L.font_s * 0.8)))
+    f_num = font("num", max(8, sc(L.font_s * NUM_SCALE)))
     f_title = font("bold", fs)
     fa_px = max(8, rnd(fs * ARTIST_SCALE))
     f_artist = font("regular", fa_px)
@@ -3054,7 +3058,7 @@ def _draw_groups(d: ImageDraw.ImageDraw, doc: GridDoc, L: Layout, y0: float, sc,
                         d.text((sc(cx) + nw, ay), _ellipsize(d, artist, fa1, max_w), font=fa1, fill=muted, anchor="lm")
                         row += 1
         else:
-            sizes = {"num": ("pixel", max(8, sc(L.font_s * 0.8))), "title": ("bold", fs), "artist": ("regular", fs),
+            sizes = {"num": ("num", max(8, sc(L.font_s * NUM_SCALE))), "title": ("bold", fs), "artist": ("regular", fs),
                      "head": ("bold", max(8, rnd(fs * LIST_HEAD_SCALE)))}
             f_flow = {k: font(*v) for k, v in sizes.items()}
             colors = {"num": muted, "title": ink, "artist": muted, "head": ink}
