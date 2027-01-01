@@ -33,7 +33,7 @@ def _num(text: str, name: str) -> int:
     """`名前 = 388 + 104  # …` の形から、コメントより前の整数を足す（board_data.pyのwatch_itemsと同じ読み方）。"""
     m = re.search(rf"^{name} = ([^#\n]*)", text, re.M)
     if not m:
-        raise SystemExit(f"{SUPPORT.name} に {name} が無い")
+        raise SystemExit(f"{SUPPORT.name}に{name}が無い")
     return sum(int(x) for x in re.findall(r"\d+", m.group(1)))
 
 
@@ -59,7 +59,7 @@ def main() -> int:
     text = SUPPORT.read_text(encoding="utf-8")
     mm = re.search(r'^MONTH = "(\d{4}-\d{2})"', text, re.M)
     if not mm:
-        print(f"{SUPPORT.name} にMONTHが無い", file=sys.stderr)
+        print(f"{SUPPORT.name}にMONTHが無い", file=sys.stderr)
         return 1
     prev = mm.group(1)
     if prev == month:
@@ -86,7 +86,7 @@ def main() -> int:
     for name, line in lines.items():
         new, n = re.subn(rf"^{name} = .*$", lambda _m, s=line: s, new, count=1, flags=re.M)
         if n != 1:
-            print(f"{name} の行を置き換えられなかった", file=sys.stderr)
+            print(f"{name}の行を置き換えられなかった", file=sys.stderr)
             return 1
     compile(new, str(SUPPORT), "exec")   # 壊れた形でデプロイしない
 
