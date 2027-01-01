@@ -212,8 +212,8 @@ def watch_items(latest: dict) -> list:
         out.append({
             "t": f"サーバー代の棒: {mm.group(1)}は{got:,}円・{ppl}人（見込み{cost:,}円の{got / cost * 100 if cost else 0:.0f}%）"
                  + ("（月が変わった。直す）" if stale else ""),
-            "d": "月が変わったらbackend/support.pyのMONTHを進め、COST_JPYをmoney() の見込みに、"
-                 "RECEIVED_JPYとSUPPORTERSを0に戻してデプロイする。Bandcamp・PayPalで届いたら、そのつど額と人数を足す",
+            "d": "月替わりはsupport-rollover.yml（scripts/support_rollover.py）が毎日見て自動で切り替える。"
+                 "「直す」が2日続いたらActionsの失敗を見る。Bandcamp・PayPalで届いたら、そのつど額と人数を手で足す",
             "level": "watch" if stale else "ok",
         })
 

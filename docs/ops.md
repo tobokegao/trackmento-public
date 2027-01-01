@@ -89,7 +89,7 @@
 - **R2のカスタムドメイン** `img.trackmento.com`。もとは `*.r2.dev` を使っていたが、あちらは
   レート制限があり256マスの書き出しで詰まった。ドメインを当ててからは制限が無く、実測で大幅に速くなった。
   **コードの変更は要らず、`R2_PUBLIC_URL` を差し替えるだけ**（CSPもCORSもそこから組む）
-- **GitHub Actions**: `render-check.yml`（2時間おきの点検、異常ならIssue）、`r2-prune.yml`（共有は期限なしで容量が110 GBを超えたときだけ、`imgcache/`は14日・`searchcache/`は15日で掃除）、
+- **GitHub Actions**: `support-rollover.yml`（サーバー代の棒の月替わり。毎日見て、変わった日だけpush＝デプロイ。`docs/ui.md`）、`render-check.yml`（2時間おきの点検、異常ならIssue）、`r2-prune.yml`（共有は期限なしで容量が110 GBを超えたときだけ、`imgcache/`は14日・`searchcache/`は15日で掃除）、
   `audit.yml`（依存の脆弱性と起動テスト）、`pages.yml`。`keepalive.yml` は有料のインスタンスにしてから止めてある
 
 - R2（`backend/storage.py`）: 共有画像・並びJSON・アップロード画像・分割フォントの置き場所。バケット `trackmento-shares`、公開URLは `R2_PUBLIC_URL`。**転送量が無料なので、Renderの課金対象から逃がしたいものはここに置く**

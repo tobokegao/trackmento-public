@@ -1,0 +1,48 @@
+# サーバー代の棒（backend/support.py）を月替わりに切り替える（scripts/support_rollover.py。2027-01-01）。
+# 月が変わっていたらMONTHを進め、COST_JPYをその日の見込みにし、受け取った額と人数を0に戻してpushする。
+# **backend/ が変わるので、pushするとRenderがデプロイし直す**（月に1回）。月が同じ日は何もしない。
+# 毎日回すのは、GitHubのcronが遅れたり飛んだりしても翌日に拾えるようにするため（render-check.ymlと同じ事情）。
+# 鍵は要らない（為替はECBの参照レート、帯域とR2はmetrics/ の記録から出す）。
+# 届いた支援の額と人数は自動では入らない。これまでどおり手で足す。
+name: Support rollover
+
+on:
+  schedule:
+    - cron: "7 15 * * *"   # 毎日00:07 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write   # backend/support.pyとmetrics/support.jsonlを書き換えてpushするため
+
+concurrency:
+  group: support-rollover
+  cancel-in-progress: false
+
+jobs:
+  rollover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 切り替え
+        env:
+          PYTHONUTF8: "1"
+        shell: bash   # pipefailを効かせる（スクリプトが落ちたのをteeが隠さないように）
+        run: python scripts/support_rollover.py | tee -a "$GITHUB_STEP_SUMMARY"
+      # GITHUB_TOKENのpushはcheck.ymlを起こさない（[skip ci] も要らない）。形の確かめはスクリプトの中で済ませてある
+      - name: 変わっていればpush
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/support.py metrics/support.jsonl metrics/fx.json
+          git diff --cached --quiet -- backend/support.py && { echo "切り替えなし"; exit 0; }
+          month=$(sed -n 's/^MONTH = "\(.*\)"/\1/p' backend/support.py)
+          git commit -m "chore(support): サーバー代の棒を${month}に切り替える"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && exit 0
+            sleep 5
+          done
+          echo "pushできなかった（次の回がやり直す）"; exit 1
