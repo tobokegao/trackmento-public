@@ -16,8 +16,8 @@
 
 MONTH = "2027-01"
 COST_JPY = 1138                    # 2027-01-01のmoney()（Starter $7.00 × 162.6、為替は12/31のECB、帯域は直近7日で超過なし）
-RECEIVED_JPY = 0                    # 2027-01-01に月を切り替えた（scripts/support_rollover.py）。届いたら足す
-SUPPORTERS = 0
+RECEIVED_JPY = 1602                 # 2027-01-01に月を切り替えた（scripts/support_rollover.py）。届いたら足す
+SUPPORTERS = 1
 
 
 def meta() -> str:
